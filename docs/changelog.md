@@ -1,5 +1,14 @@
 # Changelog
 
+## 2 December 2026: exam pattern and predicted questions
+- **New:** `docs/exam-preparation/exam-pattern-and-predicted-questions.md` and its PDF (23 pages). Built from the ME5127 sample paper (3 December 2024, all 24 pages read).
+  - **Part B trend:** every team got a UMAT-numerics question (Et, the material Jacobian, or the ML-law flowchart); 7 of 10 got "heterogeneous microstructure in FEM"; 6 got mesh questions; the 9-point question targets the team's own weakest or most surprising result.
+  - **Our predicted questions,** with model answers.
+  - **The LOCA case study** mapped topic-by-topic to its five questions, with model answers. This includes a Lamé hoop-stress check that reproduces the case study's plotted initial hoop stresses.
+  - **A template** for an unseen case study and an exam-day checklist.
+- **Mesh facts checked for the answers:** the 5 mm bracket mesh is 7,240 hexahedra and 64 wedges, swept in 8 layers through the 40 mm thickness, with no symmetry plane applied.
+- `scripts/build_study_guide.cjs` now takes an optional source, output, title and footer, so it builds both documents; the default build is unchanged.
+
 ## 25 November 2026: project flowcharts show the critical flaw length as done
 - `docs/project-flowchart/project.dot` and `simple.dot` still drew step 5 (CL) dashed as "not done yet". Step 5 now reads as assessed post-hoc on 20 Nov (decisions F1, F2): 2D fillet crack, K_I by FE, BS 7910 failure assessment, CL > 30 mm at the 35.9 kN capability-based limit load, at every porosity, for K_mat 36–50 MPa√m; a bound, not a value; static, not fatigue. Drawn solid like the other steps. Both limits notes add that 35.9 kN is a capability bound, not a service load. The numbers are those of `report/numbers.json` (`ClLimitkN`, `ClCrackMin`, `ClCrackMax`, `ClKmatLow`, `ClKmatHigh`).
 - `build.cjs` now stops if the CL numbers in either `.dot` file no longer match `numbers.json`. PNG and SVG rebuilt (Graphviz 16.1.0 via `@viz-js/viz`; an unchanged rebuild reproduced the old files byte for byte). The folder README no longer says step 5 is planned.
