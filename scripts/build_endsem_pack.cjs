@@ -2,8 +2,8 @@
 //
 //   node scripts/build_endsem_pack.cjs
 //
-// Reads  docs/exam-preparation/endsem-2026/0[1-4]-*.md
-// Writes output/pdf/endsem-2026/<same name>.pdf, and endsem-2026-pack.pdf with all four in reading order
+// Reads  docs/exam-preparation/endsem-2026/0[1-5]-*.md
+// Writes output/pdf/endsem-2026/<same name>.pdf, and endsem-2026-pack.pdf with all five in reading order
 //
 // Same approach as scripts/build_study_guide.cjs: pandoc (2.19 or later) turns each Markdown file
 // into standalone HTML, and Playwright's Chromium prints it to A4. The files are read as GitHub
@@ -24,6 +24,7 @@ const FILES = [
   ['02-part-b-question-bank.md', 'Steps 2-3: Part B question bank'],
   ['03-part-a-framework.md', 'Step 4: Part A framework'],
   ['04-revision-sheet.md', 'Revision sheet', true],
+  ['05-concepts-explained.md', 'The four core ideas explained'],
 ];
 
 // Denser print for the revision sheet, so that it fits about two A4 pages.
@@ -66,8 +67,9 @@ a { color: #1d4f91; text-decoration: none; }
 header#title-block-header { display: none; }
 `;
 
-// The whole pack in one PDF, in the reading order of the pack README (revision sheet first).
-const COMBINED = ['04-revision-sheet.md', '01-trend-analysis.md', '02-part-b-question-bank.md', '03-part-a-framework.md'];
+// The whole pack in one PDF, in the reading order of the pack README.
+const COMBINED = ['04-revision-sheet.md', '05-concepts-explained.md', '01-trend-analysis.md',
+  '02-part-b-question-bank.md', '03-part-a-framework.md'];
 const PAGE_BREAK = '\n\n<div style="break-before: page; page-break-before: always;"></div>\n\n';
 
 async function print(browser, src, out, label, cssFiles, tmp) {

@@ -7,14 +7,15 @@ Team 8's preparation for the ME5127 *Multiscale Modelling of Materials using ML*
 | # | File | What it gives you | Time |
 |---|---|---|---|
 | 1 | [`04-revision-sheet.md`](04-revision-sheet.md) | Two pages: the 10-line project story, 15 formulas, 25 numbers and the 8 most likely questions. Read it first for orientation and again just before the exam. | 15 min |
-| 2 | [`01-trend-analysis.md`](01-trend-analysis.md) | Every Part B question from last year, sorted into categories, the examiner's style, the 9-point pattern, the Part A template and what it means for us. | 20 min |
-| 3 | [`02-part-b-question-bank.md`](02-part-b-question-bank.md) | 50 predicted Part B questions with textbook answers and exam-sized answers, a coverage check and a numbers check. Start with the High questions. | 3–4 h |
-| 4 | [`03-part-a-framework.md`](03-part-a-framework.md) | The Part A toolkit: the length-scale ladder, an equation sheet, five answer templates, last year's LOCA questions answered in full, our own domain, adaptation notes and the safety-critical ML checklist. | 1–2 h |
-| 5 | [`04-revision-sheet.md`](04-revision-sheet.md) | Again, last thing. | 10 min |
+| 2 | [`05-concepts-explained.md`](05-concepts-explained.md) | The four core ideas from the beginning: porosity, the JC-PINN, the USERMAT and the critical flaw length. Covers what each is, how it works, what it is used for and where it appears in our project, with every term defined. Read it before the question bank if any concept is unclear. | 1–1.5 h |
+| 3 | [`01-trend-analysis.md`](01-trend-analysis.md) | Every Part B question from last year, sorted into categories, the examiner's style, the 9-point pattern, the Part A template and what it means for us. | 20 min |
+| 4 | [`02-part-b-question-bank.md`](02-part-b-question-bank.md) | 50 predicted Part B questions with textbook answers and exam-sized answers, a coverage check and a numbers check. Start with the High questions. | 3–4 h |
+| 5 | [`03-part-a-framework.md`](03-part-a-framework.md) | The Part A toolkit: the length-scale ladder, an equation sheet, five answer templates, last year's LOCA questions answered in full, our own domain, adaptation notes and the safety-critical ML checklist. | 1–2 h |
+| 6 | [`04-revision-sheet.md`](04-revision-sheet.md) | Again, last thing. | 10 min |
 
 Printable PDFs are in [`output/pdf/endsem-2026/`](../../../output/pdf/endsem-2026/) (rebuild with `node scripts/build_endsem_pack.cjs`):
 
-- [`endsem-2026-pack.pdf`](../../../output/pdf/endsem-2026/endsem-2026-pack.pdf): the whole pack in one file, 88 A4 pages. It contains the revision sheet (p. 1), the trend analysis (p. 4), the question bank (p. 10) and the Part A framework (p. 77).
+- [`endsem-2026-pack.pdf`](../../../output/pdf/endsem-2026/endsem-2026-pack.pdf): the whole pack in one file, 105 A4 pages. It contains the revision sheet (p. 1), the four core ideas explained (p. 4), the trend analysis (p. 21), the question bank (p. 27) and the Part A framework (p. 94).
 - One PDF per file, with the same names as the Markdown files. The revision sheet alone fits two pages.
 
 ## Supporting files
