@@ -3,7 +3,7 @@
 //   node scripts/build_endsem_pack.cjs
 //
 // Reads  docs/exam-preparation/endsem-2026/0[1-4]-*.md
-// Writes output/pdf/endsem-2026/<same name>.pdf
+// Writes output/pdf/endsem-2026/<same name>.pdf, and endsem-2026-pack.pdf with all four in reading order
 //
 // Same approach as scripts/build_study_guide.cjs: pandoc (2.19 or later) turns each Markdown file
 // into standalone HTML, and Playwright's Chromium prints it to A4. The files are read as GitHub
@@ -66,6 +66,33 @@ a { color: #1d4f91; text-decoration: none; }
 header#title-block-header { display: none; }
 `;
 
+// The whole pack in one PDF, in the reading order of the pack README (revision sheet first).
+const COMBINED = ['04-revision-sheet.md', '01-trend-analysis.md', '02-part-b-question-bank.md', '03-part-a-framework.md'];
+const PAGE_BREAK = '\n\n<div style="break-before: page; page-break-before: always;"></div>\n\n';
+
+async function print(browser, src, out, label, cssFiles, tmp) {
+  const html = path.join(tmp, path.basename(out).replace(/\.pdf$/, '.html'));
+  execFileSync('pandoc', [
+    src, '--from', 'gfm', '--to', 'html5', '--standalone', '--embed-resources',
+    ...cssFiles.flatMap((c) => ['--css', c]), '--resource-path', SRC_DIR,
+    '--metadata', `title=Team 8 end-semester pack: ${label}`, '--metadata', 'lang=en-GB', '--output', html,
+  ], { stdio: 'inherit' });
+  const page = await browser.newPage();
+  await page.goto('file://' + html, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.pdf({
+    path: out, format: 'A4', printBackground: true, preferCSSPageSize: true,
+    displayHeaderFooter: true,
+    headerTemplate: '<div></div>',
+    footerTemplate: '<div style="width:100%;font-family:Liberation Sans,sans-serif;font-size:7.5pt;color:#666;'
+      + 'padding:0 14mm;display:flex;justify-content:space-between;">'
+      + `<span>Team 8 · ME5127 end-semester pack · ${label}</span>`
+      + '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
+  });
+  await page.close();
+  console.log('wrote', path.relative(ROOT, out));
+}
+
 async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'endsem-pack-'));
   const css = path.join(tmp, 'pack.css');
@@ -76,29 +103,12 @@ async function main() {
   const browser = await chromium.launch();
   try {
     for (const [name, label, compact] of FILES) {
-      const src = path.join(SRC_DIR, name);
-      const html = path.join(tmp, name.replace(/\.md$/, '.html'));
-      const out = path.join(OUT_DIR, name.replace(/\.md$/, '.pdf'));
-      execFileSync('pandoc', [
-        src, '--from', 'gfm', '--to', 'html5', '--standalone',
-        '--embed-resources', '--css', css, ...(compact ? ['--css', compactCss] : []), '--resource-path', SRC_DIR,
-        '--metadata', `title=Team 8 end-semester pack: ${label}`, '--metadata', 'lang=en-GB', '--output', html,
-      ], { stdio: 'inherit' });
-      const page = await browser.newPage();
-      await page.goto('file://' + html, { waitUntil: 'load' });
-      await page.evaluate(() => document.fonts.ready);
-      await page.pdf({
-        path: out, format: 'A4', printBackground: true, preferCSSPageSize: true,
-        displayHeaderFooter: true,
-        headerTemplate: '<div></div>',
-        footerTemplate: '<div style="width:100%;font-family:Liberation Sans,sans-serif;font-size:7.5pt;color:#666;'
-          + 'padding:0 14mm;display:flex;justify-content:space-between;">'
-          + `<span>Team 8 · ME5127 end-semester pack · ${label}</span>`
-          + '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
-      });
-      await page.close();
-      console.log('wrote', path.relative(ROOT, out));
+      await print(browser, path.join(SRC_DIR, name), path.join(OUT_DIR, name.replace(/\.md$/, '.pdf')),
+        label, compact ? [css, compactCss] : [css], tmp);
     }
+    const joined = path.join(tmp, 'endsem-2026-pack.md');
+    fs.writeFileSync(joined, COMBINED.map((n) => fs.readFileSync(path.join(SRC_DIR, n), 'utf8')).join(PAGE_BREAK));
+    await print(browser, joined, path.join(OUT_DIR, 'endsem-2026-pack.pdf'), 'complete pack', [css], tmp);
   } finally {
     await browser.close();
     fs.rmSync(tmp, { recursive: true, force: true });

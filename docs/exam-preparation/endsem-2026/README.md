@@ -12,7 +12,10 @@ Team 8's preparation for the ME5127 *Multiscale Modelling of Materials using ML*
 | 4 | [`03-part-a-framework.md`](03-part-a-framework.md) | The Part A toolkit: the length-scale ladder, an equation sheet, five answer templates, last year's LOCA questions answered in full, our own domain, adaptation notes and the safety-critical ML checklist. | 1–2 h |
 | 5 | [`04-revision-sheet.md`](04-revision-sheet.md) | Again, last thing. | 10 min |
 
-Printable PDFs of the four files are in [`output/pdf/endsem-2026/`](../../../output/pdf/endsem-2026/) (rebuild with `node scripts/build_endsem_pack.cjs`).
+Printable PDFs are in [`output/pdf/endsem-2026/`](../../../output/pdf/endsem-2026/) (rebuild with `node scripts/build_endsem_pack.cjs`):
+
+- [`endsem-2026-pack.pdf`](../../../output/pdf/endsem-2026/endsem-2026-pack.pdf): the whole pack in one file, 88 A4 pages. It contains the revision sheet (p. 1), the trend analysis (p. 4), the question bank (p. 10) and the Part A framework (p. 77).
+- One PDF per file, with the same names as the Markdown files. The revision sheet alone fits two pages.
 
 ## Supporting files
 
