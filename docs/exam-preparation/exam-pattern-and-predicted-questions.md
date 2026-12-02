@@ -32,7 +32,7 @@ Ten team sheets are in the sample (Teams 1–7, 9, 11, 12). Grouping their 50 qu
 
 | Question family | Typical wording | Teams (of 10) |
 |---|---|---|
-| **UMAT numerics** | "What is **Et** in the UMAT code? How is it calculated and where is it used in the FE numerical scheme?" (4 teams) · "What is the **(material) Jacobian matrix** for plasticity? How is it calculated and where is it used?" (3) · "How is the **ML-derived constitutive law incorporated into the UMAT** code? Explain with a **flow-chart**" (3) | **10 of 10** |
+| **User-material code** (the paper says "UMAT") | "What is **Et** in the UMAT code? How is it calculated and where is it used in the FE numerical scheme?" (4 teams) · "What is the **(material) Jacobian matrix** for plasticity? How is it calculated and where is it used?" (3) · "How is the **ML-derived constitutive law incorporated into the UMAT** code? Explain with a **flow-chart**" (3) | **10 of 10** |
 | **Heterogeneous microstructure in FEM** | "How is the heterogeneous microstructure accounted for within the FEM simulation?" | **7 of 10** |
 | **Mesh size and type** | 9-point: "Explain the effect of mesh size and type on the sensitivity of [grain size / dislocation density] and strain-rate on the observed plastic deformation" (4 teams) · 4-point: explain the report's tetrahedral-mesh statement (2 teams) | **6 of 10** |
 | **Critical reading of the team's own result** (mostly the 9-point question) | discrepancy with the literature (failure should be in the heat-affected zone, the FE shows uniform stress) · a counter-intuitive trend that "violates Hall–Petch" · "explain the x- and y-values; is it reasonable?" (a stress of 10⁻¹⁵) · "why not nano-size grains?" · "explain the plots and key findings" · "summarise the effect of strain-rate and dislocation density" | **6 of 10** |
@@ -46,7 +46,7 @@ Ten team sheets are in the sample (Teams 1–7, 9, 11, 12). Grouping their 50 qu
 
 ### 1.2 What this tells us
 
-1. **Every team got a UMAT-numerics question.** Expect one of: the tangent modulus Et (our H), the material Jacobian (our consistent tangent), or a flowchart of how the ML law sits inside the user material. Learn all three (Section 2).
+1. **Every team got a user-material question.** Expect one of: the tangent modulus Et (our H), the material Jacobian (our consistent tangent), or a flowchart of how the ML law sits inside the user material. Learn all three (Section 2). **Note on names:** the paper says "UMAT" because the 2024 teams used **Abaqus**, where the user-material subroutine is called UMAT. We used **ANSYS**, where it is called **USERMAT** (`usermat3d`). Answer in USERMAT terms, and say so in your first line (see the comparison box in Section 2A).
 2. **"Heterogeneous microstructure in FEM" was asked to 7 of 10 teams.** Our microstructure variable is **porosity**. Be ready to say honestly how porosity enters our FE model and what is missing (Section 2, B1).
 3. **The 9-point question attacks the weakest or most surprising result in the report**: a discrepancy with the literature, a counter-intuitive trend, an unphysical number, or mesh effects. For us the obvious targets are: the tiny density-only porosity effect (−0.17 %), the softening and its mesh dependence (−9.8 %), the control beating the JC-PINN, the CL > 30 mm bound, the 690 MPa elastic stress, and the EP card that does not match the model (Section 3).
 4. **Questions substitute the team's own variables.** Where other teams had "grain size" or "dislocation density", we will have **porosity / density**, **shear modulus G** and **temperature**.
@@ -59,7 +59,25 @@ Ten team sheets are in the sample (Teams 1–7, 9, 11, 12). Grouping their 50 qu
 
 **How to write a 4-point answer:** the definition, the equation, our numbers, then one sentence on the limitation. Use 6–10 lines, plus a sketch where one helps. The ★ marks show how likely each question is, judged from the Part B trend.
 
-### A. USERMAT numerics (every team got one)
+### A. User-material code (every team got one)
+
+> **"UMAT" in the question, "USERMAT" in our project.** Both are user-material subroutines that the FE solver calls at every integration point and iteration: they receive the stress, the state variables and the strain increment, and return the updated stress, the **material Jacobian** and the updated state variables. Abaqus calls it **UMAT**; ANSYS calls it **USERMAT**. Ours is the ANSYS one (`umat/jc_pinn_usermat3d.F`, subroutine `usermat3d`); **there is no Abaqus UMAT in our project.** If the exam says "UMAT", open with: *"In our project the user material is an ANSYS USERMAT, the ANSYS equivalent of an Abaqus UMAT."*
+>
+> | | Abaqus UMAT | ANSYS USERMAT (ours) |
+> |---|---|---|
+> | Subroutine | `UMAT(...)` | `usermat3d(...)`, called through ANSYS's `usermat.F` (3D, plane strain, axisymmetric) |
+> | Stress in/out | `STRESS` | `stress` |
+> | Strain increment | `DSTRAN` | `dStrain` |
+> | **Material Jacobian** (consistent tangent) | `DDSDDE` | **`dsdePl`** |
+> | State variables | `STATEV` (declared with `*DEPVAR`) | `ustatev` (declared with `TB,STATE`) |
+> | Material constants | `PROPS` (`*USER MATERIAL, CONSTANTS=`) | `prop` (`TB,USER` + `TBDATA`) |
+> | Ask the solver to cut the increment | set `PNEWDT` < 1 | set **`keycut = 1`** |
+> | Order of the 3D components | 11, 22, 33, 12, **13, 23** | 11, 22, 33, 12, **23, 13** |
+> | Shear strain | engineering (γ = 2ε) | engineering |
+> | Energies, plastic strain | `SSE`, `SPD`; plastic strain via `STATEV` | `sedEl`, `sedPl`; `epsPl`, `epseq` |
+> | Build | `abaqus job=… user=umat.f` | `ANSUSERSHARED` → `usermatLib.dll`, found through `ANS_USER_PATH` |
+>
+> (Inside our core routine `JCPRM` the tangent array is named `DDSDDE`, a common name for the material Jacobian; the wrapper returns it to ANSYS as `dsdePl`.)
 
 #### A1 ★★★ What is the material Jacobian (consistent tangent) in your USERMAT? How is it calculated and where is it used in the FE numerical scheme?
 
@@ -74,7 +92,7 @@ $$
 - **Where it is used.** In ANSYS's **global Newton–Raphson** iteration: $\mathbf K_t=\sum_e\int\mathbf B^{\top}\mathbf C\,\mathbf B\,dV$, then $\mathbf K_t\Delta\mathbf u=\mathbf R$. A consistent tangent gives quadratic convergence. A wrong tangent slows or breaks convergence, but does not change a converged answer.
 - **Verified:** it matches finite differences to 10⁻¹⁰. With softening (H < 0) the tangent loses stiffness in the flow direction, which is the root of localisation.
 
-#### A2 ★★★ What is Et in your UMAT code? How is it calculated and where is it used?
+#### A2 ★★★ What is Et in your user-material (USERMAT) code? How is it calculated and where is it used?
 
 - **Et is the tangent modulus:** the slope of the uniaxial stress–total strain curve in the plastic range, $E_t=d\sigma/d\varepsilon$.
 - **Link to the plastic modulus H** (the slope against plastic strain), which is what our code uses (variable `HARD`):
@@ -92,7 +110,7 @@ $$
   2. in the **consistent tangent** term 3GH/(3G + H), and from there in the global stiffness.
 - **Our value is negative (softening).** At the study point the average slope is (75.41 − 136.06)/(0.0999 − 0.0002) ≈ **−608 MPa**, so E_t ≈ −614 MPa. Because 3G ≈ 73,600 MPa ≫ |H|, the local solve stays well posed, but the global problem localises (mesh dependence).
 
-#### A3 ★★★ How is the ML-derived constitutive law incorporated into the UMAT code? Explain with a flowchart.
+#### A3 ★★★ How is the ML-derived constitutive law incorporated into the user-material (USERMAT) code? Explain with a flowchart.
 
 ```text
 equation.json  (locked: 5 members x [7 Eq.1 constants + 385 weights], scalers)
@@ -600,7 +618,7 @@ Five of ten teams got a quoted sentence. These are the sentences from our report
 
 - **hierarchical**: fit parameters at one scale and pass them up;
 - **concurrent**: FE² or CPFE inside the component model;
-- **an ML surrogate of the mesoscale model inside a UMAT/USERMAT**, exactly as our project did (JC-PINN → USERMAT, verified to 1.2 × 10⁻⁵ MPa).
+- **an ML surrogate of the mesoscale model inside a user material** (UMAT in Abaqus, USERMAT in ANSYS), exactly as our project did (JC-PINN → USERMAT, verified to 1.2 × 10⁻⁵ MPa).
 
 **Model choice:** crystal plasticity, because of the texture, anisotropy and slip/twinning (T8); dislocation-based creep, because primary and steady-state creep differ (T10); kinetic laws for transformation, oxidation and hydrogen.
 
@@ -623,7 +641,7 @@ Five of ten teams got a quoted sentence. These are the sentences from our report
 3. **Phase-specific laws:** crystal plasticity with hcp α slip and twinning, and bcc β slip ({110}, {112}, {123}⟨111⟩), or phase-specific creep laws. Combine them by a rule of mixtures or self-consistent homogenisation (for example iso-stress: $\dot\varepsilon=f_\alpha\dot\varepsilon_\alpha(\sigma)+f_\beta\dot\varepsilon_\beta(\sigma)$).
 4. **Transformation strain** (volume change) and **transformation-induced plasticity**.
 5. **Texture inheritance** through the **Burgers orientation relationship** {110}β ∥ (0001)α, ⟨111⟩β ∥ ⟨11-20⟩α, with variant selection (T7 sources).
-6. **In the FE model:** the phase fraction is a **state variable** in the UMAT, updated each increment from the temperature history.
+6. **In the FE model:** the phase fraction is a **state variable** in the user material (UMAT/USERMAT), updated each increment from the temperature history.
 7. **ML:** a surrogate for f_β(T, Ṫ, composition, time) and for the phase-specific creep law, trained on mesoscale simulations and dilatometry or in-situ diffraction data.
 8. **The data gap:** high-temperature β behaviour is not reported (T8), so experiments are needed.
 
@@ -649,7 +667,7 @@ Five of ten teams got a quoted sentence. These are the sentences from our report
 - texture anisotropy (Hill coefficients from crystal plasticity);
 - phase-fraction dependence (Q2);
 - oxidation and hydrogen embrittlement (lower effective wall thickness, lower ductility);
-- implemented as a **UMAT/USERMAT with a consistent Jacobian**, or as an ML surrogate in one.
+- implemented as a **user material with a consistent Jacobian** (Abaqus UMAT or ANSYS USERMAT), or as an ML surrogate in one.
 
 **Key outputs:**
 
@@ -664,7 +682,7 @@ Five of ten teams got a quoted sentence. These are the sentences from our report
 
 #### Q4. If ML is used for scale bridging to simulate LOCA, what is the best ML model? State the minimum performance requirements for such a safety-critical application.
 
-**Where ML fits:** a macroscale LOCA run (300,000 elements × thousands of increments) cannot call crystal plasticity or phase-field models at every point. An ML surrogate of the mesoscale law sits in the UMAT and returns stress, internal variables and the Jacobian. That is exactly our project's route (JC-PINN → USERMAT).
+**Where ML fits:** a macroscale LOCA run (300,000 elements × thousands of increments) cannot call crystal plasticity or phase-field models at every point. An ML surrogate of the mesoscale law sits in the user material (UMAT in Abaqus, USERMAT in ANSYS) and returns stress, internal variables and the Jacobian. That is exactly our project's route (JC-PINN → USERMAT).
 
 **Best model (justified):** a **physics-informed, history-dependent network with uncertainty quantification**:
 
@@ -723,10 +741,10 @@ Tomorrow's case study will probably be on a different topic, but the **five ques
 
 | Question type | How to structure the answer | Pull from the case study |
 |---|---|---|
-| **1. Which microstructural features control the problem? How do you put them into the macroscale model?** | List 6–9 features, each with case-study evidence. Then the **length-scale table** (atomic → defect → grain → component), the model at each scale, the governing equation at each scale, what is passed up, and how the scales are bridged (hierarchical, concurrent, or an ML surrogate in a UMAT) | Microstructure figures and text: phases, texture, grains, defects, environment (H, O, irradiation) |
-| **2. Is mechanism X necessary? How do you include it?** | "Yes, because …" with evidence (temperatures, rates, a change of crystal structure, a code gap), **plus a nuance** where it is *not* needed (for example a case below the threshold). Then how: thermodynamics → kinetics → phase- or mechanism-specific law → homogenisation → a state variable in the UMAT → ML surrogate → validation data | Phase diagrams, temperatures and rates, the "needs enhancement" sentences |
-| **3. Detail the multiscale FEM: geometry, BCs, constitutive law, outputs** | Geometry with dimensions; symmetry (2D axisymmetric, plane strain); mesh (refined where the action is; convergence check); mechanical and thermal BCs and loading; constitutive law (physics-based, anisotropic, history-dependent, UMAT with a consistent Jacobian); output list; **a hand check** (Lamé, beam theory) | The sample simulation, the experimental data, the loading description |
-| **4. ML for scale bridging: the best model and its minimum requirements** | Where ML sits (a surrogate of the mesoscale law in the UMAT); the best model (**physics-backbone × correction**, history-aware if the loading is a history, with UQ); why not a plain MLP or trees; a **requirements table** (accuracy on held-out conditions, conservatism, UQ, physical consistency, range flags, differentiable tangent, speed, V&V, mesh objectivity, traceability) | Data figures (which inputs), "history" statements |
+| **1. Which microstructural features control the problem? How do you put them into the macroscale model?** | List 6–9 features, each with case-study evidence. Then the **length-scale table** (atomic → defect → grain → component), the model at each scale, the governing equation at each scale, what is passed up, and how the scales are bridged (hierarchical, concurrent, or an ML surrogate in a user material: UMAT in Abaqus, USERMAT in ANSYS) | Microstructure figures and text: phases, texture, grains, defects, environment (H, O, irradiation) |
+| **2. Is mechanism X necessary? How do you include it?** | "Yes, because …" with evidence (temperatures, rates, a change of crystal structure, a code gap), **plus a nuance** where it is *not* needed (for example a case below the threshold). Then how: thermodynamics → kinetics → phase- or mechanism-specific law → homogenisation → a state variable in the user material (UMAT/USERMAT) → ML surrogate → validation data | Phase diagrams, temperatures and rates, the "needs enhancement" sentences |
+| **3. Detail the multiscale FEM: geometry, BCs, constitutive law, outputs** | Geometry with dimensions; symmetry (2D axisymmetric, plane strain); mesh (refined where the action is; convergence check); mechanical and thermal BCs and loading; constitutive law (physics-based, anisotropic, history-dependent, a user material (UMAT/USERMAT) with a consistent Jacobian); output list; **a hand check** (Lamé, beam theory) | The sample simulation, the experimental data, the loading description |
+| **4. ML for scale bridging: the best model and its minimum requirements** | Where ML sits (a surrogate of the mesoscale law in the user material, UMAT or USERMAT); the best model (**physics-backbone × correction**, history-aware if the loading is a history, with UQ); why not a plain MLP or trees; a **requirements table** (accuracy on held-out conditions, conservatism, UQ, physical consistency, range flags, differentiable tangent, speed, V&V, mesh objectivity, traceability) | Data figures (which inputs), "history" statements |
 | **5. Can the failure be avoided with multiscale modelling? If not, an alternative** | Usually **no, not by itself**: name the initiating events. Then what modelling *can* do (lower the probability, mitigate the consequences, set margins, design better materials or coatings). Then engineering alternatives (redundancy, passive systems, devices, inspection, defence in depth) | Accident descriptions, causes, mitigation devices |
 
 **Equations worth having ready (Background):**
