@@ -1,5 +1,8 @@
 # Changelog
 
+## 2 December 2026: Claude Code prompt for the end-semester examination
+- **New:** `docs/exam-preparation/endsem-2026-prompt.md`, a prompt for a new Claude Code session. It asks for a trend analysis of last year's ME5127 end-semester paper (3 Dec 2024), a bank of likely Team 8 questions with simple, textbook-style answers drawn from the submitted report and this repository, a reusable Part A case-study framework and a revision sheet, all under `docs/exam-preparation/endsem-2026/`. The appendix transcribes all of last year's Part A and Part B questions, so the prompt runs even without the PDF. Neither PDF is committed. No model, result or locked file was changed.
+
 ## 25 November 2026: project flowcharts show the critical flaw length as done
 - `docs/project-flowchart/project.dot` and `simple.dot` still drew step 5 (CL) dashed as "not done yet". Step 5 now reads as assessed post-hoc on 20 Nov (decisions F1, F2): 2D fillet crack, K_I by FE, BS 7910 failure assessment, CL > 30 mm at the 35.9 kN capability-based limit load, at every porosity, for K_mat 36–50 MPa√m; a bound, not a value; static, not fatigue. Drawn solid like the other steps. Both limits notes add that 35.9 kN is a capability bound, not a service load. The numbers are those of `report/numbers.json` (`ClLimitkN`, `ClCrackMin`, `ClCrackMax`, `ClKmatLow`, `ClKmatHigh`).
 - `build.cjs` now stops if the CL numbers in either `.dot` file no longer match `numbers.json`. PNG and SVG rebuilt (Graphviz 16.1.0 via `@viz-js/viz`; an unchanged rebuild reproduced the old files byte for byte). The folder README no longer says step 5 is planned.
