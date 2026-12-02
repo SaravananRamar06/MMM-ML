@@ -40,7 +40,7 @@ Do the following:
 
 1. Make a table of **every Part B question for every team** (Teams 1–7, 9, 11 and 12). Give the team, question number, marks and the question in short form.
 2. Sort the questions into **categories**. These are a minimum; add any others you find:
-   - UMAT/FE numerics (Et, the material Jacobian, how an ML law goes into a UMAT, flowcharts)
+   - user-material/FE numerics (Et, the material Jacobian, how an ML law goes into the user-material subroutine, flowcharts). Last year's paper calls this subroutine a "UMAT"; for us it is the ANSYS USERMAT
    - how heterogeneous microstructure is represented in FEM
    - choice and meaning of the constitutive law (Johnson–Cook, polynomial vs JC, comparison with Hall–Petch or Taylor)
    - whether a fitted equation agrees with a stated property, such as "yield strength 300 MPa"
@@ -59,7 +59,7 @@ Save this as `docs/exam-preparation/endsem-2026/01-trend-analysis.md`.
 
 ### Step 2: Predict the Team 8 questions
 
-Using the trend, write the **Part B questions most likely to be asked of Team 8**. Map each category onto our project. For example, "What is Et in the UMAT code?" becomes "What is the consistent tangent (`DDSDDE`, built with `HARD`) in our USERMAT, how is it computed, and where does ANSYS use it?". "Heterogeneous microstructure in FEM" becomes "How are the pores represented in the bracket model?".
+Using the trend, write the **Part B questions most likely to be asked of Team 8**. Map each category onto our project. For example, last year's "What is Et in the UMAT code?" becomes "What is the consistent tangent in our ANSYS USERMAT (the `dsdePl` output, computed as `DDSDDE` in the core routine from the slope `HARD`), how is it computed, and where does ANSYS use it?". "Heterogeneous microstructure in FEM" becomes "How are the pores represented in the bracket model?".
 
 Go through the submitted report **the way the examiner does**. Find every sentence, equation, table and figure he could quote or challenge. At least cover these:
 
@@ -116,6 +116,7 @@ Why it may be asked: <one line: the trend evidence or the report page>
 
 **Writing rules. Follow these strictly.**
 
+- **USERMAT, not UMAT.** Our user material is the ANSYS USERMAT (`umat/jc_pinn_usermat3d.F`), run in ANSYS MAPDL 2024 R1. Always call it "USERMAT" and never call it "UMAT" when you mean our work. The folder `umat/` keeps its name. UMAT is the Abaqus name for the same kind of subroutine. If the examiner says "UMAT", answer in terms of our USERMAT and add one line explaining that UMAT is the Abaqus equivalent. We used no Abaqus, so do not describe an Abaqus model.
 - Use plain English, short sentences, active voice and UK spelling. Keep one idea per paragraph.
 - Define every technical term the first time it appears, in one simple sentence. No unexplained jargon or acronyms.
 - Go from simple to detailed: the idea first, then the equation, then our numbers.
@@ -163,7 +164,7 @@ When you finish, give me a short summary. It should list the top 10 most likely 
 
 ### Appendix: last year's questions (transcribed from `ME5127_EndSem_3_December_2024.pdf`)
 
-Use this if the PDF is not attached, and check it against the PDF if it is.
+Use this if the PDF is not attached, and check it against the PDF if it is. Where these questions say "UMAT", that is last year's wording for other teams' Abaqus subroutines. Our equivalent is the ANSYS USERMAT.
 
 **Paper format.** 50 points, 3 hours (9:30–12:30). Part A: case study on LOCA, 25 points, 2 hours. Part B: term-project-based exam, 25 points, 1 hour.
 
