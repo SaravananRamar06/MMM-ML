@@ -1,0 +1,124 @@
+{
+  "purpose": "Exam study aid. Post-hoc, prediction only from the locked equation.json; nothing trained, selected or tuned; no test case read.",
+  "study_point": {
+    "T": 100.0,
+    "rate": 0.0001,
+    "rho": 2592.0,
+    "G": 24541.0,
+    "nu_assumed": 0.33,
+    "E_MPa": 65279.1,
+    "three_G_MPa": 73623.0
+  },
+  "one_at_a_time": {
+    "T": {
+      "from": 30.0,
+      "to": 200.0,
+      "low_end": {
+        "at_0.0002_MPa": 144.19,
+        "at_0.0999_MPa": 83.87,
+        "curve_mean_MPa": 111.17
+      },
+      "high_end": {
+        "at_0.0002_MPa": 124.43,
+        "at_0.0999_MPa": 22.84,
+        "curve_mean_MPa": 76.4
+      },
+      "change_of_curve_mean_pct": -31.28,
+      "change_at_0.0002_pct": -13.7,
+      "change_at_0.0999_pct": -72.76
+    },
+    "rate": {
+      "from": 1e-05,
+      "to": 0.001,
+      "low_end": {
+        "at_0.0002_MPa": 121.55,
+        "at_0.0999_MPa": 80.37,
+        "curve_mean_MPa": 97.38
+      },
+      "high_end": {
+        "at_0.0002_MPa": 152.37,
+        "at_0.0999_MPa": 67.63,
+        "curve_mean_MPa": 106.31
+      },
+      "change_of_curve_mean_pct": 9.17,
+      "change_at_0.0002_pct": 25.36,
+      "change_at_0.0999_pct": -15.85
+    },
+    "rho": {
+      "from": 2488.05,
+      "to": 2700.0,
+      "low_end": {
+        "at_0.0002_MPa": 135.96,
+        "at_0.0999_MPa": 75.27,
+        "curve_mean_MPa": 101.39
+      },
+      "high_end": {
+        "at_0.0002_MPa": 136.16,
+        "at_0.0999_MPa": 75.55,
+        "curve_mean_MPa": 101.63
+      },
+      "change_of_curve_mean_pct": 0.23,
+      "change_at_0.0002_pct": 0.15,
+      "change_at_0.0999_pct": 0.37
+    },
+    "G": {
+      "from": 23313.95,
+      "to": 25300.0,
+      "low_end": {
+        "at_0.0002_MPa": 134.3,
+        "at_0.0999_MPa": 72.39,
+        "curve_mean_MPa": 98.94
+      },
+      "high_end": {
+        "at_0.0002_MPa": 137.2,
+        "at_0.0999_MPa": 77.36,
+        "curve_mean_MPa": 103.27
+      },
+      "change_of_curve_mean_pct": 4.38,
+      "change_at_0.0002_pct": 2.16,
+      "change_at_0.0999_pct": 6.86
+    },
+    "strain": {
+      "from": 0.0002,
+      "to": 0.0999,
+      "study_point_curve": {
+        "at_0.0002_MPa": 136.06,
+        "at_0.0999_MPa": 75.41,
+        "curve_mean_MPa": 101.51
+      },
+      "change_along_curve_pct": -44.58
+    }
+  },
+  "slope": {
+    "points": [
+      {
+        "eps_p": 0.0002,
+        "H_MPa": -1087.4,
+        "E_t_MPa": -1105.8
+      },
+      {
+        "eps_p": 0.025,
+        "H_MPa": -723.2,
+        "E_t_MPa": -731.3
+      },
+      {
+        "eps_p": 0.05,
+        "H_MPa": -578.5,
+        "E_t_MPa": -583.7
+      },
+      {
+        "eps_p": 0.075,
+        "H_MPa": -468.1,
+        "E_t_MPa": -471.5
+      },
+      {
+        "eps_p": 0.0999,
+        "H_MPa": -443.4,
+        "E_t_MPa": -446.4
+      }
+    ],
+    "mean_slope_0.0002_to_0.0999_MPa": -608.3,
+    "mean_E_t_MPa": -614.0
+  },
+  "reading": "Each input is moved across its data range with the others held at the study point. Strain and temperature move the stress most, then strain rate (whose sign flips along the curve), then G; density moves it least. H < 0 everywhere (softening), but 3G + H > 0."
+}
