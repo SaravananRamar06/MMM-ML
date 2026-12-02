@@ -1,9 +1,10 @@
-// Build the printable PDF of the complete study guide.
+// Build a printable PDF of a study document.
 //
-//   node scripts/build_study_guide.cjs
+//   node scripts/build_study_guide.cjs                      # the complete study guide (default)
+//   node scripts/build_study_guide.cjs SRC.md OUT.pdf "Title" "Footer label"
 //
-// Reads  docs/exam-preparation/complete-study-guide.md
-// Writes output/pdf/complete-study-guide.pdf
+// Default: reads docs/exam-preparation/complete-study-guide.md and writes
+// output/pdf/complete-study-guide.pdf. Paths are relative to the repository root.
 //
 // Needs pandoc (2.19 or later, for --embed-resources) and Playwright for Node with its
 // Chromium. Equations are rendered as MathML with the FreeSerif font (GNU FreeFont), which has
@@ -17,8 +18,11 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'docs/exam-preparation/complete-study-guide.md');
-const OUT = path.join(ROOT, 'output/pdf/complete-study-guide.pdf');
+const [srcArg, outArg, titleArg, footerArg] = process.argv.slice(2);
+const SRC = path.join(ROOT, srcArg || 'docs/exam-preparation/complete-study-guide.md');
+const OUT = path.join(ROOT, outArg || 'output/pdf/complete-study-guide.pdf');
+const TITLE = titleArg || 'JC-PINN and the AM wing-rib bracket: complete study guide';
+const FOOTER = footerArg || 'Team 8 · JC-PINN complete study guide';
 
 const CSS = `
 @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
@@ -61,12 +65,12 @@ header#title-block-header { display: none; }
 function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study-guide-'));
   const css = path.join(tmp, 'guide.css');
-  const html = path.join(tmp, 'complete-study-guide.html');
+  const html = path.join(tmp, 'document.html');
   fs.writeFileSync(css, CSS);
   execFileSync('pandoc', [
     SRC, '--from', 'markdown', '--to', 'html5', '--standalone', '--mathml', '--embed-resources',
     '--css', css, '--resource-path', path.dirname(SRC),
-    '--metadata', 'title=JC-PINN and the AM wing-rib bracket: complete study guide',
+    '--metadata', `title=${TITLE}`,
     '--metadata', 'lang=en-GB', '--output', html,
   ], { stdio: 'inherit' });
   return (async () => {
@@ -81,7 +85,7 @@ function main() {
       headerTemplate: '<div></div>',
       footerTemplate: '<div style="width:100%;font-family:Liberation Sans,sans-serif;font-size:7.5pt;color:#666;'
         + 'padding:0 15mm;display:flex;justify-content:space-between;">'
-        + '<span>Team 8 · JC-PINN complete study guide</span>'
+        + `<span>${FOOTER}</span>`
         + '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
     });
     await browser.close();
