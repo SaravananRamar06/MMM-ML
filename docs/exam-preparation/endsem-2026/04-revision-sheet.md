@@ -12,7 +12,7 @@ Two pages. Read it last, just before the exam. Sources: `report/numbers.json` (k
 6. We selected it on the 36 training cases only, locked it with a hash, and scored it once on 37 test cases: 0.439 MPa (17 times better than Equation 1).
 7. A control without Equation 1 did slightly better: Equation 1 gives interpretability, not accuracy.
 8. We generated an ANSYS USERMAT from the locked weights (J2 radial return, consistent tangent), verified to 1.2e-5 MPa in MAPDL 2024 R1.
-9. The bracket (UY = +2 mm on the upper half of the bore) peaks at 100.5 kN and softens; porosity lowers the peak 0.17 % (density only) or 3.38 % (G coupled, a lower estimate); halving the elements lowers it 9.8 %.
+9. The bracket (UY = +2 mm on the upper half of the bore) peaks at 100.5 kN and softens. Porosity lowers the peak by 0.17 % (density only) or 3.38 % (G coupled, a lower estimate); halving the elements lowers it by 9.8 %.
 10. A 2D crack check (BS 7910 FAD) gives CL > 30 mm at the 35.9 kN limit load; nothing is experimentally validated.
 
 ## 15 formulas to write from memory

@@ -222,7 +222,7 @@ Why it may be asked: asked of Teams 9, 11 and 12 word for word ("How is the ML-d
 
 <a id="q3"></a>
 ### Q3. What is the tangent modulus Et of our material, what sign does it have, and why does a negative slope not stop the USERMAT from working?  [4 marks · Likelihood: High]
-Why it may be asked: "What is Et in the UMAT code? How is it calculated and where is it used?" was asked of Teams 1, 3, 4 and 6; our curves all soften (report p. 14), so our Et is negative, which invites a follow-up.
+Why it may be asked: Teams 1, 3, 4 and 6 were asked "What is Et in the UMAT code?". Our curves all soften (report p. 14), so our Et is negative, which invites a follow-up.
 
 **Key idea.** Et is the slope of the stress–strain curve after yield, measured against total strain. For our softening material it is **negative**: about −1,106 MPa at first yield and −584 MPa at ε̄_p = 0.05 at the study point. The local stress update still works because what it divides by is 3G + H, and 3G (73,623 MPa) is far larger than |H|.
 
@@ -243,7 +243,7 @@ Why it may be asked: "What is Et in the UMAT code? How is it calculated and wher
    - At the study point, E = 65,279 MPa, 3G = 73,623 MPa (sensitivity_study_point.json).
    - H = −1,087 MPa at ε̄_p = 0.0002, −578.5 at 0.05 and −443 at 0.0999 (sensitivity_study_point.json).
    - So 3G + H ≥ 72,500 MPa > 0 everywhere: the local solve is safe.
-   - But a negative global tangent means the *structure* can soften and localise. That is why the bracket force peaks and falls (Figure 14) and why the results depend on the mesh (Q12).
+   - But a negative global tangent means the *structure* can soften and **localise**: its strain concentrates in a narrow band. That is why the bracket force peaks and falls (Figure 14) and why the results depend on the mesh (Q12).
 
 **Worked number.** At ε̄_p = 0.05: Et = 65,279 × (−578.5)/(65,279 − 578.5) = **−583.7 MPa** (sensitivity_study_point.json). Over the whole curve the average slope is (75.41 − 136.06)/(0.0999 − 0.0002) = **−608 MPa**.
 
@@ -253,7 +253,7 @@ Why it may be asked: "What is Et in the UMAT code? How is it calculated and wher
 3. Our flow curve softens, so H < 0 and Et < 0. At the study point, H ≈ −579 MPa at ε̄_p = 0.05, giving Et ≈ −584 MPa (E = 65,279 MPa).
 4. H is computed analytically from the JC-PINN (chain rule through Equation 1 and the tanh layers).
 5. The local return mapping divides by 3G + H = 73,623 − 579 > 0, so it stays well posed.
-6. But globally a negative tangent lets strain localise: the bracket force peaks at 100.5 kN and falls, and the post-peak result depends on the mesh.
+6. But globally a negative tangent lets strain localise (concentrate in a narrow band). So the bracket force peaks at 100.5 kN and falls, and the post-peak result depends on the mesh.
 
 **Common mistakes / what the examiner looks for.**
 - Calling Et the same as H. Et is against total strain; H is against plastic strain.
@@ -546,7 +546,7 @@ Why it may be asked: asked of 7 of 10 teams last year; our report says "we repre
 ### Q9. Why not mesh the pores? Figure 2 calls the supplied data "RVE-type simulations": what is an RVE, and how does homogenisation pass information up to the bracket?  [4 marks · Likelihood: Medium]
 Why it may be asked: our Figure 2 (report p. 9) uses the words "RVE-type simulations" and "homogenise: φ → ρ, G", and the examiner tests whether we understand them.
 
-**Key idea.** A representative volume element (RVE) is the smallest piece of material that behaves like the whole material on average. Homogenisation averages the stress and strain over the RVE to get an effective law. We used the supplied simulations as RVE results; the JC-PINN turned them into a law that ANSYS evaluates at each integration point.
+**Key idea.** A representative volume element (RVE) is the smallest piece of material that behaves like the whole material on average. Homogenisation averages the stress and strain over the RVE to get an effective law. We used the supplied simulations as RVE results. The JC-PINN turned them into a law that ANSYS evaluates at each integration point (a sampling point inside an element where the material law is evaluated).
 
 **Explanation.**
 
@@ -582,7 +582,7 @@ Why it may be asked: our Figure 2 (report p. 9) uses the words "RVE-type simulat
 - Not naming the type of coupling (sequential vs concurrent).
 
 **Likely follow-up.**
-- *What boundary conditions does an RVE need?* Periodic conditions are the usual choice; uniform displacement gives a stiffer and uniform traction a softer estimate.
+- *What boundary conditions does an RVE need?* Periodic conditions are the usual choice: opposite faces deform alike, as if the RVE were one tile of a repeating pattern. Uniform displacement gives a stiffer estimate, and uniform traction a softer one.
 - *Was your RVE size checked?* No; the RVE simulations were supplied, and their set-up was not documented.
 
 ---
@@ -634,7 +634,7 @@ Why it may be asked: a natural follow-up to "heterogeneous microstructure" (Q8);
 ### Q11. How would you extend your framework to include pore size, shape and location, not only the porosity fraction?  [9 marks · Likelihood: Low]
 Why it may be asked: last year Team 4's 9-point question was "how would you account for [a new microstructure feature] within the developed framework?"; our report lists microstructure and validation as future work (report p. 27).
 
-**Key idea.** Porosity fraction alone cannot describe damage, because a single large or sharp pore near a surface is much worse than many small round ones. To include pore size, shape and location, we would add **pore descriptors** at every scale: measure them (CT), simulate their effect in RVEs with explicit pores, add them as inputs to the ML law, carry them through the USERMAT, and use the largest pore as an initial flaw in the fracture check.
+**Key idea.** Porosity fraction alone cannot describe damage, because a single large or sharp pore near a surface is much worse than many small round ones. To include pore size, shape and location, we would add **pore descriptors** (numbers that summarise the pores) at every scale. We would measure them by CT, simulate their effect in RVEs with explicit pores, and add them as inputs to the ML law. The USERMAT would carry them into the bracket, and the largest pore would be the initial flaw in the fracture check.
 
 **Explanation.**
 
@@ -688,7 +688,7 @@ Why it may be asked: last year Team 4's 9-point question was "how would you acco
 
 *Step 6: validate.* CT-scan coupons before testing them at the data's temperatures and rates; then test one bracket and compare the force–displacement curve.
 
-*Sketch (describe in words):* a vertical flowchart: CT → descriptors → RVEs with explicit pores → ML law with descriptor inputs → USERMAT with state variables → bracket FE → FAD with a₀ = largest pore → validation tests, with a feedback arrow from the tests to the ML law.
+*Sketch (describe in words):* a vertical flowchart: CT → descriptors → RVEs with explicit pores → ML law with descriptor inputs → USERMAT with state variables → bracket FE → FAD with a₀ = largest pore → validation tests. Add a feedback arrow from the tests back to the ML law.
 
 *Conclusion.* The framework stays the same (micro data → learned law → USERMAT → bracket → fracture check), but each level gains pore descriptors. The most important change is using the worst pore, not the average, because that is where failure starts.
 
@@ -709,7 +709,7 @@ Seven teams were asked about meshing. Four got the same 9-point question: "Expla
 
 <a id="q12"></a>
 ### Q12. Halving the element size lowered the bracket peak by 9.8 %, more than any porosity effect. Explain the effect of mesh size and type on your results and on their sensitivity to porosity and strain rate: localisation, the missing length scale and regularisation.  [9 marks · Likelihood: High]
-Why it may be asked: the generic 9-point mesh question went to Teams 7, 9, 11 and 12; our report has a real mesh study (report pp. 22–23, Figures 18–20) and states that the mesh effect exceeds the porosity effect.
+Why it may be asked: Teams 7, 9, 11 and 12 all got the generic 9-point mesh question. Our report has a real mesh study (report pp. 22–23, Figures 18–20) and says that the mesh effect exceeds the porosity effect.
 
 **Key idea.** For a material that softens, the strain collects in a narrow band one element wide. A smaller element makes the band thinner, so less energy is needed and the force drops. That is why halving the element size changed the elastic stiffness by only −0.11 % but the peak by −9.8 %. The cause is the missing material length scale, not the element type. Regularisation (giving the law a length) would fix it.
 
@@ -717,11 +717,14 @@ Why it may be asked: the generic 9-point mesh question went to Teams 7, 9, 11 an
 
 1. **The general concept.**
    - **Mesh convergence** means that refining the mesh no longer changes the answer. For elastic and hardening materials, results converge as the elements get smaller.
-   - **Localisation (Background).** If the flow stress falls with strain (H < 0), an element that yields slightly more becomes weaker and takes even more strain. The strain concentrates in a band. In a classical (local) continuum, nothing sets the band's width, so it shrinks to one element. The equations lose a property called **ellipticity**, and the problem has no mesh-independent solution after the peak.
+   - **Localisation (Background).** If the flow stress falls with strain (H < 0), an element that yields slightly more becomes weaker and takes even more strain. The strain concentrates in a band. In a classical (local) continuum, nothing sets the band's width, so it shrinks to one element. Mathematicians say the equations lose **ellipticity**. In simple words, after the peak the problem no longer has one solution that is independent of the mesh.
    - **Element type** (linear or quadratic, tetrahedral or hexahedral) affects accuracy at stress concentrations and in bending. It cannot supply a missing length scale.
 2. **The equations (Background).** Energy dissipated per unit area of the band ≈ h × ∫σ dε_p, where h is the band width, here about one element size. Halving h roughly halves the dissipated energy, so failure becomes "cheaper" and the force after the peak falls.
 
-   Regularisation gives the law a length ℓ. Examples: **crack band** (scale the softening slope with element size so that the energy per area, G_f, is fixed; Background: Bažant and Oh 1983); **gradient-enhanced** or **nonlocal** models (average the strain over a length ℓ; Background: Peerlings et al. 1996); phase-field damage.
+   **Regularisation** gives the law a length ℓ. Three common ways (Background):
+   - **crack band:** scale the softening slope with the element size, so that the energy per unit area, G_f, stays fixed (Bažant and Oh 1983);
+   - **gradient-enhanced or nonlocal models:** average the strain over a length ℓ (Peerlings et al. 1996);
+   - **phase-field damage:** a smooth damage field with its own length scale.
 3. **How it works: our mesh study.**
    - Same geometry, supports and load. Each 20-node SOLID186 element was split 2 × 2 × 2 in its own shape functions: 7,304 → 58,432 elements, about 5 mm → 2.5 mm (numbers.json: MeshElemCoarse, MeshElemFine). This is uniform h-refinement (smaller elements, same order), not a new mesh.
    - The same refinement was repeated with the hardening Workbench EP material as a control.
@@ -733,7 +736,7 @@ Why it may be asked: the generic 9-point mesh question went to Teams 7, 9, 11 an
 | Peak reaction | 100.5 kN at 1.150 mm | 90.6 kN at 0.845 mm | **−9.8 %** | numbers.json: BrMeshPeakChangePct, MeshPeakFinekN |
 | Force at UY = 1.150 mm | 100.5 kN | 81.2 kN | −19.2 % | numbers.json: MeshForceMidChangePct |
 | Force at 2 mm | 86.3 kN | 77.4 kN | −10.3 % | numbers.json: MeshFinalChangePct |
-| Max element EQPS | 0.12 | 0.32 | ×2.66, still rising | numbers.json: MeshEqpsCoarse, MeshEqpsFine |
+| Max element EQPS (equivalent plastic strain) | 0.12 | 0.32 | ×2.66, still rising | numbers.json: MeshEqpsCoarse, MeshEqpsFine |
 | Elements past ε̄_p = 0.0999 | 102 | 648 | | numbers.json: BrUsermatFlagged, MeshFlagFine |
 | Hardening EP control: force | | | at most 0.7 % | numbers.json: MeshEpMaxChangePct |
 
@@ -747,11 +750,11 @@ Why it may be asked: the generic 9-point mesh question went to Teams 7, 9, 11 an
 
 **Exam answer: write this.** (about 450 words)
 
-*What we did.* We refined the bracket mesh uniformly, 2 × 2 × 2 per element, from 7,304 quadratic SOLID186 elements of about 5 mm to 58,432 of about 2.5 mm, keeping the geometry, supports and the imposed UY = +2 mm on the upper half of the bore. We repeated it with the hardening Workbench EP material.
+*What we did.* We refined the bracket mesh uniformly, splitting every element 2 × 2 × 2. The mesh went from 7,304 quadratic SOLID186 elements of about 5 mm to 58,432 of about 2.5 mm. The geometry, supports and load (UY = +2 mm on the upper half of the bore) stayed the same. We repeated it with the hardening Workbench EP material.
 
 *What we found.* The elastic stiffness changed by only −0.11 %, so the elastic answer has converged. But with the JC-PINN USERMAT, the peak reaction fell by 9.8 % (100.5 → 90.6 kN), the force at 1.150 mm by 19.2 % and at 2 mm by 10.3 %. The largest plastic strain rose from 0.12 to 0.32 and was still rising. With the hardening EP material the force changed by at most 0.7 %. So 93–98 % of the change comes from our material's softening.
 
-*Why (localisation).* Every supplied curve softens, so our hardening modulus is negative. When one element yields a little more than its neighbours, it becomes weaker and takes more strain. The strain collects in a band one element wide, here at the loaded half of the bore. A local continuum law has no length scale, so the band width is set by the mesh. The energy dissipated per unit area is about h∫σdε_p; halving h halves it, so the structure fails "more easily" and the force after yield drops. Mathematically, the boundary-value problem loses ellipticity once the tangent turns negative.
+*Why (localisation).* Every supplied curve softens, so our hardening modulus is negative. When one element yields a little more than its neighbours, it becomes weaker and takes more strain. The strain collects in a band one element wide, here at the loaded half of the bore. A local continuum law has no length scale, so the band width is set by the mesh. The energy dissipated per unit area is about h∫σdε_p; halving h halves it, so the structure fails "more easily" and the force after yield drops. Mathematically, the problem loses ellipticity once the tangent turns negative: it no longer has a mesh-independent solution.
 
 *Mesh type.* Our quadratic hexahedra (with 64 wedges) model bending and the curved bore and fillet well, as the converged stiffness shows. Changing to tetrahedra or to higher-order elements would not remove the localisation, because the cause is in the material law, not the interpolation.
 
@@ -759,7 +762,7 @@ Why it may be asked: the generic 9-point mesh question went to Teams 7, 9, 11 an
 
 *Fix (regularisation).* Give the material a length scale: a crack-band method that scales the softening with element size to keep the fracture energy fixed; a gradient-enhanced or nonlocal model; or phase-field damage. Each needs an extra, calibrated parameter. Smaller load steps do not help.
 
-*Sketch (describe in words):* two force–displacement curves that rise together, then the 2.5 mm curve peaks lower and earlier (90.6 kN at 0.845 mm) and stays below the 5 mm curve (100.5 kN at 1.150 mm); beside it, a band of red elements at the loaded half of the bore that becomes narrower on the finer mesh.
+*Sketch (describe in words):* two force–displacement curves rise together. The 2.5 mm curve then peaks lower and earlier (90.6 kN at 0.845 mm) and stays below the 5 mm curve (100.5 kN at 1.150 mm). Beside them, draw a band of red elements at the loaded half of the bore; the band is narrower on the finer mesh.
 
 *Conclusion.* Our post-yield bracket forces, including the 100.5 kN peak, are mesh dependent. They are useful only for comparing cases on the same mesh, not as a strength.
 
@@ -827,7 +830,7 @@ Why it may be asked: asked of Team 6 last year; our 3D model is a full bracket (
 
 **Explanation.**
 
-1. **The general concept.** If the geometry, the material, the supports and the loads are all symmetric about a plane, you can model half the part and put a **symmetry boundary condition** on the cut: no displacement normal to the plane (and no rotation for shells). This halves the cost.
+1. **The general concept.** Suppose the geometry, the material, the supports and the loads are all symmetric about a plane. Then you can model half the part and put a **symmetry boundary condition** on the cut: no displacement normal to the plane (and no rotation for shells). This halves the cost.
 2. **The equation.** On a symmetry plane z = z₀: u_z = 0, and the shear tractions in the plane are zero.
 3. **How it works.** Check all four conditions: geometry, material, supports, loads. If any one is unsymmetric, the full model is needed.
 4. **In our project.**
@@ -963,7 +966,7 @@ Why it may be asked: kind-A 9-point questions went to 5 of 10 teams; Figure 14 (
 - Not explaining the stress ceiling at 136 MPa in the right plot.
 
 **Likely follow-up.**
-- *Why does the EP plastic strain sit at the fillet but ours at the bore?* The EP card hardens, so plasticity spreads to the most stressed real feature; ours softens, so strain concentrates where yielding grows fastest, at the loaded half of the bore under the imposed displacement.
+- *Why does the EP plastic strain sit at the fillet but ours at the bore?* The EP card hardens, so plasticity spreads to the most stressed real feature, the fillet. Ours softens, so strain concentrates where yielding grows fastest: the loaded half of the bore, under the imposed displacement.
 - *Which curve would a test give?* None of them for certain; we have no experiment. A real bracket would likely harden first and fail by fracture or necking.
 
 ---
@@ -1416,7 +1419,7 @@ Last year he quoted a sentence from the report in quotation marks and asked for 
 
 <a id="q27"></a>
 ### Q27. "The strain term has a minus sign because every supplied history softens." Is a stress that falls from the very first point physical? What could cause it, and what can you not claim?  [9 marks · Likelihood: High]
-Why it may be asked: the report states it on p. 9 and shows it in Figure 6 (p. 14); a stress–strain curve that falls from the start is exactly the kind of "odd" result he challenged last year (Teams 2, 3 and 5).
+Why it may be asked: the report states it on p. 9 and shows it in Figure 6 (p. 14). A stress–strain curve that falls from the start is the kind of "odd" result he challenged last year (Teams 2, 3 and 5).
 
 **Key idea.** A normal tensile curve of a metal rises elastically, yields, and then **hardens**. Every one of our 73 curves instead starts at about 120–160 MPa and **falls**, with no elastic part. That is not what a simple metal test shows. Several mechanisms can cause softening (damage from pores, recovery at high temperature, necking if the stress is "engineering" stress, or the generator's own model), but we do not know which one the generator used. So we can model the softening faithfully, but we cannot claim it is the real behaviour of LPBF AlSi10Mg.
 
@@ -1622,7 +1625,7 @@ Why it may be asked: all are stated on report p. 9, and Figure 7 (p. 15) shows t
    2. L-BFGS, history 50, strong-Wolfe line search, up to 2,500 iterations.
    3. float64, fixed seeds, so the run is deterministic.
 4. **In our project.**
-   - α was fixed before the formal selection by a check on the training folds only: α = 0.001, 0.1, 1, 3, 10 gave fold errors of 25.3, 4.8, 2.4, 4.2, 4.6 MPa (`configs/jc_pinn.json`, development notes; decision M8). α = 0.001 let exp(δ) blow up.
+   - α was fixed before the formal selection, by a check on the training folds only (decision M8). α = 0.001, 0.1, 1, 3 and 10 gave fold errors of 25.3, 4.8, 2.4, 4.2 and 4.6 MPa (`configs/jc_pinn.json`, development notes). α = 0.001 let exp(δ) blow up.
    - Member 0's loss fell from 0.171 to 0.0028 (complete-study-guide.md §19; report Figure 7). Every member used all 2,500 L-BFGS iterations (`docs/spec.md` §6).
    - Sobol points spanned 30–300 °C and the whole range of the other inputs (`configs/jc_pinn.json`).
 
@@ -1758,7 +1761,11 @@ Why it may be asked: our report says so openly (report p. 18, Figure 10; p. 25);
    - Hiding a whole condition is closer to real use, and there the JC-PINN is better than the MLP.
    - But the group scores were part of our selection, so "may favour the JC-PINN" (report p. 18).
    - The control shows the gain over the MLP comes from the training recipe (α = 1, log-space output), not from Equation 1 (`reports/jc_pinn_20261107/README.md`).
-4. **In our project.** What Equation 1 still provides: seven named constants with physical signs, a model that starts from a stated law, positive stress, correct trends at all 2,579 checked points in 30–200 °C (report p. 19), and a 17-fold improvement over the law alone. The user decided to submit the locked model unchanged (decision A3).
+4. **In our project.** What Equation 1 still provides:
+   - seven named constants with physical signs;
+   - a model that starts from a stated law, with positive stress;
+   - correct trends at all 2,579 checked points in 30–200 °C (report p. 19);
+   - a 17-fold improvement over the law alone. The user decided to submit the locked model unchanged (decision A3).
 
 **Worked number.** 11.90/6.235 = **1.9**: the MLP's unseen-group error is about twice the JC-PINN's. 0.439/0.143 = 3.1: on the random split the MLP is about three times more precise.
 
@@ -1792,7 +1799,9 @@ Why it may be asked: the sentence is in Chapter 7 (report p. 26); an examiner wi
 3. **How it works.** The flag is stored in state variable SVAR3 and kept for the whole history, so the affected elements can be counted and plotted.
 4. **In our project.**
    - 5 mm mesh: 102 of 7,304 elements flagged at 2 mm (numbers.json: BrUsermatFlagged); 2.5 mm mesh: 648 of 58,432 (numbers.json: MeshFlagFine).
-   - When the flags appear (saved histories, column `n_elem_flag`): on the 5 mm mesh, first at UY = 1.55 mm (14 elements), after the peak at 1.150 mm; on the 2.5 mm mesh, first at UY = 1.044 mm (112 elements), after its peak at 0.845 mm (`bracket/ansys_usermat/mesh_uy_2026-11-18/usermat_5mm_history.csv`, `usermat_2p5mm_history.csv`).
+   - When the flags appear (saved histories `bracket/ansys_usermat/mesh_uy_2026-11-18/usermat_5mm_history.csv` and `usermat_2p5mm_history.csv`, column `n_elem_flag`):
+     - 5 mm mesh: first at UY = 1.55 mm (14 elements), after the peak at 1.150 mm;
+     - 2.5 mm mesh: first at UY = 1.044 mm (112 elements), after its peak at 0.845 mm.
    - So the peaks are inside the data range; only the post-peak branch uses the extension.
    - At 2 mm the largest element EQPS is 0.12 (5 mm) and 0.32 (2.5 mm) (numbers.json: MeshEqpsCoarse, MeshEqpsFine).
 
@@ -2019,7 +2028,7 @@ Our report's last result. It is technical and full of quotable numbers, so a 9-p
 
 <a id="q40"></a>
 ### Q40. Explain how you assessed the critical flaw length: the 35.9 kN load, the 1.15 factor, the BS 7910 Option 1 FAD, the interaction integral and K_mat = 36–50 MPa√m. Why is "CL > 30 mm" a bound and not a value?  [9 marks · Likelihood: High]
-Why it may be asked: the critical flaw length is in our research question (report p. 3) and has a full method on pp. 23–24 (Figure 21); "we can give only a lower bound" (p. 24) is exactly the kind of statement he challenges.
+Why it may be asked: the critical flaw length is in our research question (report p. 3), with a full method on pp. 23–24 (Figure 21). "We can give only a lower bound" (p. 24) is the kind of statement he challenges.
 
 **Key idea.** We modelled a through-thickness crack at the R10 fillet in a 2D plane-strain section, from 1 to 30 mm long. For each length we found the crack driving force K_I (interaction integral) and the collapse load (JC-PINN USERMAT runs). We combined them in the BS 7910 failure assessment diagram (FAD). At the bracket's own limit load, 35.9 kN, every crack up to 30 mm passed, at every porosity and toughness. So the critical length is **longer than 30 mm**; we do not know how much longer, because we did not model longer cracks.
 
@@ -2072,7 +2081,7 @@ Why it may be asked: the critical flaw length is in our research question (repor
 
 *Why a bound.* We modelled cracks only up to 30 mm (the crack line leaves the section at about 39 mm), and all survived. So we know CL > 30 mm, not its value.
 
-*Sketch (describe in words):* the FAD: a curve starting at K_r = 1 on the left, falling as L_r rises, cut off at L_r = 1; our point (0.72, 0.58) inside it; a line from the origin through the point reaching the curve at failure.
+*Sketch (describe in words):* the FAD is a curve that starts at K_r = 1 on the left, falls as L_r rises, and is cut off at L_r = 1. Mark our point (0.72, 0.58) inside it. Draw a line from the origin through the point; where it meets the curve is failure.
 
 *Limits.* 35.9 kN is a capability bound, not a service load, and first yield is not mesh converged (28.5 kN on the finer mesh, which only lengthens CL). The 2D section has 5 % less fillet tension than 3D (raising K_I by 5.2 % still gives 43.3 kN). A K_IC of 20 MPa√m would give CL ≈ 23.5 mm. Nothing is experimentally validated.
 
@@ -2135,7 +2144,7 @@ Teams 9 and 12 were asked: "Suggest an alternative ML model or approach to devel
 ### Q42. Suggest an alternative ML model or approach for this microstructure-sensitive constitutive law. Give its pros and cons for our data.  [4 marks · Likelihood: Medium]
 Why it may be asked: asked of Teams 9 and 12 word for word; our report compares only an MLP and the JC-PINN (report p. 18).
 
-**Key idea.** For our data (36 training curves, 5 inputs, smooth curves, a law that must run inside ANSYS with a slope), the best alternative is a **Gaussian process with Equation 1 as its mean**: it suits small data, gives an uncertainty with every prediction and has smooth derivatives. Other options are a monotonic (sign-constrained) network, symbolic regression, or a recurrent network if unloading matters. Tree methods are poor here because they give no usable slope.
+**Key idea.** Our data are small (36 training curves, 5 inputs) and smooth, and the law must run inside ANSYS with a slope. For this, the best alternative is a **Gaussian process with Equation 1 as its mean**. It suits small data, gives an uncertainty with every prediction and has smooth derivatives. Other options are a monotonic (sign-constrained) network, symbolic regression, or a recurrent network if unloading matters. Tree methods are poor here because they give no usable slope.
 
 **Explanation.**
 
@@ -2430,7 +2439,7 @@ Why it may be asked: same style as Team 3's question; our research question (rep
 ### Q49. What are the main limits of your study?  [4 marks · Likelihood: High]
 Why it may be asked: our report has a whole chapter of "Potential Errors" (report p. 26), and an honest list of limits is what he rewards.
 
-**Key idea.** Our model reproduces the supplied simulations well, but nothing is checked against experiments. The test is not blind; the units were confirmed by the user without generator documentation; nothing is validated above 200 °C; the strain is total strain; G(φ) is assumed; the softening makes post-yield bracket forces mesh dependent; and the critical flaw length is a bound at a capability-based load.
+**Key idea.** Our model reproduces the supplied simulations well, but nothing is checked against experiments. The test is not blind, and the units were confirmed by the user without generator documentation. Nothing is validated above 200 °C, the strain is total strain, and G(φ) is assumed. The softening makes post-yield bracket forces mesh dependent, and the critical flaw length is a bound at a capability-based load.
 
 **Explanation.**
 
@@ -2495,7 +2504,11 @@ Why it may be asked: the course is *Multiscale Modelling of Materials using ML*;
    passes up:  φ → ρ, G          curves → learned law      σ_y, H at each point        K_I(a), P_C(a, φ) → CL
 ```
 
-3. **How it works.** Each arrow passes a smaller set of numbers: the microstructure becomes two variables (ρ, G); 73 curves become one smooth law; the law becomes stress and tangent at each integration point; the bracket becomes K_I and P_C for the fracture check.
+3. **How it works.** Each arrow passes a smaller set of numbers:
+   - the microstructure becomes two variables (ρ, G);
+   - 73 curves become one smooth law;
+   - the law becomes a stress and a tangent at each integration point;
+   - the bracket becomes K_I and P_C for the fracture check.
 4. **In our project.**
    - Scale separation: µm pores against a 230 mm bracket; resolving every pore would need billions of elements (report p. 10).
    - Microstructure controls properties: pores change density, stiffness and flow stress (report p. 10).
@@ -2601,6 +2614,16 @@ Nine-mark answers: Q4, Q11, Q12, Q16, Q17, Q27, Q37, Q40 (eight).
 | T12 Q5 | Mesh size and type (9) | Q12 |
 
 All 50 of last year's Part B questions map to at least one Team 8 question.
+
+## Readability check (2 December 2026)
+
+Three answers were chosen at random (Python `random.seed(20261203)`, `sample(range(1, 51), 3)` → Q3, Q9, Q12) and re-read as a second-year student would. Fixes made:
+
+- **Q3:** the term "localise" was used before it was defined; it now says "concentrate in a narrow band". One long "why" line was split.
+- **Q9:** "integration point" and "periodic boundary conditions" were used without definitions; one-sentence definitions were added.
+- **Q12:** five sentences over 30 words were split; "ellipticity" is now explained in plain words; "EQPS" is spelled out; the three regularisation methods are a list.
+
+All four files were then scanned for sentences of 44 words or more. Every prose sentence found was split or turned into a list. Lines that are formula chains in worked numbers were left as they are.
 
 ---
 

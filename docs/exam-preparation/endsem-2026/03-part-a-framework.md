@@ -136,11 +136,11 @@ Everything marked "(paper)" comes from last year's Part A reading (pages 1–14)
 
 ### LOCA Q1. What microstructural features may control the LOCA condition, and how are they accounted for in macroscale LOCA simulations?
 
-**Key idea.** During a LOCA the cladding heats quickly, balloons under its internal pressure, may burst, oxidises in steam and is then quenched. The features that control this are: the hcp α phase and its texture (anisotropic creep), the α → β phase change, which starts at about 830 °C in Zircaloy-4, dissolved oxygen and hydrogen and the oxide layer, irradiation defects (⟨a⟩ and ⟨c⟩ loops), and the grain structure (cold-worked or recrystallised). Each is modelled at its own scale and passed up as an internal variable or a fitted parameter in the cladding's creep law.
+**Key idea.** During a LOCA the cladding heats quickly, balloons under its internal pressure, may burst, oxidises in steam and is then quenched. The controlling features are: the hcp α phase and its texture (anisotropic creep); the α → β phase change, which starts at about 830 °C in Zircaloy-4; dissolved oxygen and hydrogen, and the oxide layer; irradiation defects (⟨a⟩ and ⟨c⟩ loops); and the grain structure (cold-worked or recrystallised). Each is modelled at its own scale and passed up as an internal variable or a fitted parameter in the cladding's creep law.
 
 **Explanation.**
 
-1. **The phenomenon.** In a large-break LOCA the coolant pressure falls (from about 6.9 MPa to about 0.2 MPa in roughly 40 s, paper, Topic 9), the fuel rod's internal pressure is no longer balanced, the cladding heats at 5–100 °C/s (paper, Topic 3) and creeps outward ("ballooning"); it may burst. On reflooding it is quenched; oxygen and hydrogen picked up at high temperature can make it brittle.
+1. **The phenomenon.** In a large-break LOCA the coolant pressure falls from about 6.9 MPa to about 0.2 MPa in roughly 40 s (paper, Topic 9). The fuel rod's internal pressure is then no longer balanced. The cladding heats at 5–100 °C/s (paper, Topic 3) and creeps outward ("ballooning"), and it may burst. On reflooding it is quenched; oxygen and hydrogen picked up at high temperature can make it brittle.
 2. **Features, scales, models and equations.**
 
 | Feature (paper topic) | Length scale | Model | Governing equation | Passed up as |
@@ -153,7 +153,7 @@ Everything marked "(paper)" comes from last year's Part A reading (pages 1–14)
 | Grain structure: cold-worked elongated vs recrystallised equiaxed grains (Topic 7) | µm | CPFE RVE | Hall–Petch; Taylor | initial strength and anisotropy |
 
 3. **How they reach the macroscale.** In the macroscale FE model (Topic 10: 2D axisymmetric tube) each integration point carries a creep law of the form ε̇ = f(σ, T, f_β, C_O, C_H, ρ_d, texture). The lower-scale models give the form and the parameters; ML can act as a fast surrogate for that law (Q4).
-4. **Why it matters (paper, Topic 10).** The physics-based creep model and the simplified power law give similar burst behaviour at 6 and 10 MPa, but at 14 MPa the physics-based model bursts much earlier (at about 823 K, 200 s), attributed to primary creep and core diffusion. So the microstructural state, not only σ and T, controls the burst.
+4. **Why it matters (paper, Topic 10).** The physics-based creep model and the simplified power law give similar burst behaviour at 6 and 10 MPa. At 14 MPa, however, the physics-based model bursts much earlier (at about 823 K, 200 s). The paper attributes this to primary creep and core diffusion. So the microstructural state, not only σ and T, controls the burst.
 
 **Worked number.** At the outer surface of a thick tube (Lamé), σ_θ = 2P r_i²/(r_o² − r_i²). With r_i = 4.65 mm and r_o = 5.375 mm (paper, Topic 10): at P = 6 MPa, σ_θ = 2 × 6 × 4.65²/(5.375² − 4.65²) = **35.7 MPa**; at 10 and 14 MPa, **59.5** and **83.3 MPa**. These match the plateaus of the paper's hoop-stress plots (about 36, 61 and 85 MPa). The thin-wall formula Pr/t would give 41.5 MPa at 6 MPa.
 
@@ -188,7 +188,7 @@ In the macroscale (2D axisymmetric) FE model each integration point uses ε̇ = 
 4. **What happens if it is ignored.** The paper says ENIGMA lacks phase change at high temperature (Topic 5) and that this needed enhancement; a single-phase creep law would mis-predict ballooning and burst.
 
 **Exam answer: write this** (about 220 words).
-Yes. During LOCA the cladding heats at 5–100 °C/s beyond the β-transus (β first appears at about 830 °C in Zircaloy-4), and quenches on reflood; after a β cycle it contains oxide, oxygen-stabilised primary α and Widmanstätten secondary α. hcp α and bcc β have different slip systems and very different creep rates, so the phase mix controls ballooning and burst, and the quenched structure controls ductility. How:
+Yes. During LOCA the cladding heats at 5–100 °C/s beyond the β-transus (β first appears at about 830 °C in Zircaloy-4) and is quenched on reflood. After a β cycle it contains oxide, oxygen-stabilised primary α and Widmanstätten secondary α. hcp α and bcc β have different slip systems and very different creep rates. So the phase mix controls ballooning and burst, and the quenched structure controls ductility. How:
 1. Equilibrium fractions from the phase diagram / CALPHAD; transus raised by oxygen.
 2. Kinetics: JMAK f_β = 1 − exp(−ktⁿ) with the additivity rule for fast heating; Koistinen–Marburger f = 1 − exp[−α(M_s − T)] for any martensitic product on quench; phase field for morphology.
 3. Separate creep laws for α and β (from tests or CP), combined by a mixture rule ε̇ = (1 − f_β)ε̇_α + f_β ε̇_β or an RVE.
@@ -198,7 +198,7 @@ Without it, a single-phase power law cannot capture the change in creep rate, as
 
 ### LOCA Q3. Detail the multiscale FEM simulation for LOCA: geometry, boundary conditions, constitutive law and key outputs.
 
-**Key idea.** Model the cladding tube as a 2D axisymmetric body, as in the paper's REBEKA-type simulation: Zircaloy-4, 9.3 mm inner and 10.75 mm outer diameter, 200 mm long, with end caps; internal pressure on the inner surface; a temperature history with a small bump at mid-length to start localisation; a multiscale creep law in a user subroutine. Extract hoop stress and strain, wall thinning, phase fraction, oxide thickness and the time and temperature of burst.
+**Key idea.** Model the cladding tube as a 2D axisymmetric body, as in the paper's REBEKA-type simulation: Zircaloy-4, 9.3 mm inner and 10.75 mm outer diameter, 200 mm long, with end caps. Load it with internal pressure and a temperature history that has a small bump at mid-length to start localisation. Use a multiscale creep law in a user subroutine. Extract hoop stress and strain, wall thinning, phase fraction, oxide thickness and the time and temperature of burst.
 
 **Explanation.**
 
@@ -208,7 +208,12 @@ Without it, a single-phase power law cannot capture the change in creep rate, as
    - Mechanical: fixed at the top of the upper cap; the bottom of the cap free to move only radially (paper).
    - Pressure P on the inner surface (6, 10 or 14 MPa in the paper; in a real LOCA, the rod internal pressure against the falling coolant pressure from the system code).
    - Thermal: T(t) ramp (1 K/s from 573 K in the paper; in a real LOCA, the clad temperature from a thermal-hydraulic code, for example the paper's Topic 9 histories); a 1 % temperature bump at mid-length to make burst occur there.
-4. **Multiscale constitutive law** (in a UMAT/USERMAT): elastic (E(T), ν); thermal expansion; creep ε̇ = f(σ_eff, T, f_β, C_O, C_H, ρ_d, texture) from Q1–Q2, anisotropic (Hill-type) for textured α; phase fraction f_β from kinetics; oxidation (outer surface) reducing the load-bearing wall; a burst criterion (for example a critical hoop strain or stress, or a sharp rise in hoop stress, which the paper uses as its indicator).
+4. **Multiscale constitutive law** (in a UMAT/USERMAT):
+   - elasticity E(T), ν, and thermal expansion;
+   - creep ε̇ = f(σ_eff, T, f_β, C_O, C_H, ρ_d, texture) from Q1–Q2, anisotropic (Hill-type) for textured α;
+   - phase fraction f_β from kinetics;
+   - oxidation of the outer surface, which reduces the load-bearing wall;
+   - a burst criterion: a critical hoop strain or stress, or a sharp rise in hoop stress (the paper's indicator).
 5. **Analysis.** Transient, large strain (ballooning strains are large), sequentially coupled thermal → mechanical.
 6. **Key outputs.**
    - hoop stress and hoop strain history at the outer surface at mid-length (the paper's plot);
@@ -229,12 +234,12 @@ Without it, a single-phase power law cannot capture the change in creep rate, as
 
 ### LOCA Q4. If ML is used for scale bridging to simulate LOCA, what is the best ML model, and what are its minimum performance requirements?
 
-**Key idea.** The best choice is a **physics-informed, history-aware surrogate for the creep law**: a known creep law (Norton–Arrhenius with phase mixing) as the backbone, with a learned correction from a recurrent or state-variable network that tracks primary creep, conditioned on temperature, stress, phase fraction, O/H content, irradiation dose and texture, and with uncertainty. Its minimum requirements: accuracy within experimental scatter, proven extrapolation to unseen pressures and heating rates, physical consistency, calibrated uncertainty, speed inside 300,000 elements, verification and validation against burst tests.
+**Key idea.** The best choice is a **physics-informed, history-aware surrogate for the creep law**. Its backbone is a known creep law (Norton–Arrhenius with phase mixing). A recurrent or state-variable network adds a learned correction that tracks primary creep. Its inputs are temperature, stress, phase fraction, O/H content, irradiation dose and texture, and it reports its uncertainty. Its minimum requirements: accuracy within experimental scatter, proven extrapolation to unseen pressures and heating rates, physical consistency, calibrated uncertainty, speed inside 300,000 elements, verification and validation against burst tests.
 
 **Explanation.**
 
 1. **Why history-aware.** The paper shows that at 14 MPa the burst comes early because of primary creep (Topic 10): the response depends on history, not only on the current σ and T. A plain feed-forward map σ, T → ε̇ cannot represent this. A recurrent network (LSTM/GRU) or a learned evolution law for internal variables (neural ODE) can.
-2. **Why a physics backbone.** Nuclear safety needs predictions at conditions that are hard to test; a backbone such as ε̇ = Aσⁿe^(−Q/RT) gives the right trends where data are thin (our project shows the trade-off: Equation 1 gave interpretability, a plain network fitted better on interpolation).
+2. **Why a physics backbone.** Nuclear safety needs predictions at conditions that are hard to test. A backbone such as ε̇ = Aσⁿe^(−Q/RT) gives the right trends where data are thin. Our project shows the trade-off: Equation 1 gave interpretability, while a plain network fitted better on interpolation.
 3. **Why uncertainty.** A Gaussian process, Bayesian network or ensemble with calibration, so that the FE model can report a burst-time band, not one number.
 4. **Minimum performance requirements** (suggested targets, to be fixed with the regulator; not standards from the paper):
 
@@ -279,7 +284,7 @@ Minimum requirements:
    - Hydrogen management in containment (recombiners).
    - Operator procedures and training.
 
-**Worked number.** From the paper's Topic 9 plot, without the RFRD the cladding reaches about 640 K at about 80 s; with it, about 470 K: a difference of about 170 K at that time, and the ΔT curve peaks near 230 K (values read from the figure).
+**Worked number.** From the paper's Topic 9 plot (values read from the figure): without the RFRD the cladding reaches about 640 K at about 80 s; with it, about 470 K. That is a difference of about 170 K at that time, and the ΔT curve peaks near 230 K.
 
 **Exam answer: write this** (about 220 words).
 No: a LOCA starts outside the material (a pipe break or loss of cooling; at Fukushima, a loss of power to the coolant pumps). Modelling cannot prevent the initiating event. But multiscale modelling can reduce the consequences and support prevention:
@@ -332,7 +337,13 @@ Project numbers are from `report/numbers.json` and the files named in [`02-part-
 
 ### Q(v). Can multiscale modelling prevent bracket failure?
 
-**Answer.** Not by itself. Failure depends on the actual pores in each printed part, the real flight loads and the inspection regime. Modelling can set the limit load, the critical flaw length and how porosity changes them, and can guide process and design changes. Prevention needs: process control of LPBF parameters (to avoid lack-of-fusion and keyhole pores); CT inspection with an accept/reject rule based on the largest pore; post-processing (Background: hot isostatic pressing closes internal pores; machining removes rough surfaces); proof testing; damage-tolerant design with inspection intervals from a fatigue crack-growth analysis (Paris law); and validation tests. Our CL check is a static bound at a capability-based load, not an airworthiness criterion.
+**Answer.** Not by itself. Failure depends on the actual pores in each printed part, the real flight loads and the inspection regime. Modelling can set the limit load, the critical flaw length and how porosity changes them, and can guide process and design changes. Prevention needs:
+- process control of the LPBF parameters, to avoid lack-of-fusion and keyhole pores;
+- CT inspection with an accept/reject rule based on the largest pore;
+- post-processing (Background: hot isostatic pressing closes internal pores; machining removes rough surfaces);
+- proof testing;
+- damage-tolerant design, with inspection intervals from a fatigue crack-growth analysis (Paris law);
+- validation tests. Our CL check is a static bound at a capability-based load, not an airworthiness criterion.
 
 ---
 
@@ -382,4 +393,4 @@ Use this list for any "minimum performance requirements" question. Each item has
 | **8. Honest protocol and traceability** | The test score is not biased by selection; the model can be reproduced | split by case or group; select on training data only; lock with a hash before testing; disclose; flag use outside the validity range | 36/37 split by case; balanced score on training only; SHA-256 lock before the test was read; "not a blind test" disclosed; USERMAT flags 1, 2 and 4 for out-of-range use. |
 | **9. Mesh-independent use in FE** | Results that do not change with the mesh | mesh study; regularisation for softening laws | **not met after yield**: halving the elements lowered the peak by 9.8 % (numbers.json: BrMeshPeakChangePct); regularisation is future work. |
 
-**One-line summary for the exam.** A safety-critical ML law must be accurate within data scatter, tested on held-out conditions, physically consistent, uncertainty-aware, fast and differentiable in FE, verified against the solver, validated against experiments, locked and traceable, and mesh-independent in use; our JC-PINN meets the first six and the eighth in part or in full, but not validation or mesh independence.
+**Summary for the exam.** A safety-critical ML law must be accurate within the data scatter, tested on held-out conditions, physically consistent and uncertainty-aware. It must be fast and differentiable in FE, verified against the solver and validated against experiments. It must also be locked, traceable and mesh-independent in use. Our JC-PINN meets items 1–6 and 8 in part or in full, but not validation (7) or mesh independence (9).

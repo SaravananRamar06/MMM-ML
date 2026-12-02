@@ -119,7 +119,7 @@ That is **50 questions**: 40 of 4 points and 10 of 9 points.
 
 He wants three things: the definition, the formula, and its role in the global Newton–Raphson solution.
 
-**C2. Heterogeneous microstructure in FEM (7 teams).** The wording never changed: "How is the heterogeneous microstructure accounted for within the FEM simulation?" A strong answer says honestly whether the microstructure is *explicit* (grains or pores meshed, or properties assigned element by element) or *homogenised* (averaged into the material law), and what is lost.
+**C2. Heterogeneous microstructure in FEM (7 teams).** The wording never changed: "How is the heterogeneous microstructure accounted for within the FEM simulation?" A strong answer says honestly how the microstructure enters. It is either *explicit* (grains or pores meshed, or properties assigned element by element) or *homogenised* (averaged into the material law). It then says what is lost.
 
 **C8. Mesh, element type and symmetry (7 teams).** Three forms:
 
@@ -220,9 +220,15 @@ The full reusable framework, with last year's LOCA answers and our own domain as
    - **Figure 14** (elastic 281.5 kN, EP 220.5 kN, JC-PINN peak 100.5 kN then falling);
    - the **porosity effect** (only 0.34 %, Figure 12);
    - **Figure 15** (the contour) or **Figure 21** and the critical flaw length.
-4. **Expect him to quote our sentences.** The likely ones are the minus sign in [A − Bεⁿ]; "r = 0"; "E11 is total strain … treated as plastic strain"; "the Voigt upper bound … gives a lower estimate"; "we can give only a lower bound on critical length"; and "uses no extra physics penalty".
+4. **Expect him to quote our sentences.** The likely ones are:
+   - the minus sign in [A − Bεⁿ];
+   - "r = 0";
+   - "E11 is total strain … treated as plastic strain";
+   - "the Voigt upper bound … gives a lower estimate";
+   - "we can give only a lower bound on critical length";
+   - "uses no extra physics penalty".
 5. **Expect a ranking question** (4 of 10). Use Figure 12 and the one-at-a-time numbers: strain and temperature first, then strain rate, then G, then density.
 6. **A compatibility check is possible.** For example: the Workbench EP card yields at 251 MPa, while the JC-PINN starts at 136.06 MPa; or E = 65,279 MPa against the Workbench EX of 76,600 MPa.
-7. **He looks for odd values in figures.** Ours: a curve that falls from the first point, a peak force that then drops, a contour saturated at 136 MPa, high stress at the fixed faces, a 300 °C curve with no data, and a porosity effect of only 0.34 %. Know the honest explanation of each.
+7. **He looks for odd values in figures.** Ours are: a curve that falls from the first point; a peak force that then drops; a contour saturated at 136 MPa; high stress at the fixed faces; a 300 °C curve with no data; and a porosity effect of only 0.34 %. Know the honest explanation of each.
 8. **State the limits without being asked**: the test is not blind; the data are simulations; the units are user-confirmed with no generator documentation; nothing is validated above 200 °C; nothing is experimentally validated.
 9. **Manage the hour**: about 9 minutes for each 4-point answer and 20 minutes for the 9-point answer. Start each answer with a one-line direct answer, then the equation, then our numbers.
