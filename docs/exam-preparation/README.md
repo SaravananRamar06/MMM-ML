@@ -8,7 +8,7 @@ Prepared 17 November 2026 for the entire JC-PINN / ANSYS bracket project. This i
 
 **For the exam itself:** [`exam-pattern-and-predicted-questions.md`](exam-pattern-and-predicted-questions.md) ([printable PDF](../../output/pdf/exam-pattern-and-predicted-questions.pdf), 24 pages, 2 December 2026). It analyses the question pattern of the ME5127 sample paper (3 December 2024): what each team was asked in Part B, and how Part A's case study works. It then gives our most likely Part B questions with model answers (four 4-point families and six 9-point topics), a bank of quotable report statements and figures, the sample LOCA case study mapped topic-by-topic to its five questions with model answers, a template for an unseen case study, and an exam-day checklist.
 
-**Quick revision in plain words:** [`simple-exam-qa.md`](simple-exam-qa.md) ([printable PDF](../../output/pdf/simple-exam-qa.pdf), 11 pages). It has 52 likely questions about our project, ordered by the sample paper's trend, each with a short, simple answer and the key numbers.
+**Quick revision in plain words:** [`simple-exam-qa.md`](simple-exam-qa.md) ([printable PDF](../../output/pdf/simple-exam-qa.pdf), 12 pages). It has 52 likely questions about our project, ordered by the sample paper's trend, each with a short, simple answer and the key numbers.
 
 The guides below, from 17–18 November, remain useful for wider background theory and viva practice.
 

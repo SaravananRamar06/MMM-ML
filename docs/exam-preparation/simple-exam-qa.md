@@ -69,9 +69,9 @@ ANSYS checks that all forces balance; then moves to the next step
 - Step 1: trial stress = old stress + elastic stiffness × strain step.
 - Step 2: if the trial (von Mises) stress ≤ the yield stress, the step is elastic. Done.
 - Step 3: otherwise, solve one equation for the plastic strain Δp:
-  **trial stress − 3G·Δp = yield stress at the new plastic strain.**
+  **trial von Mises stress − 3G·Δp = yield stress at the new plastic strain.**
 - It is solved by Newton's method, with a safety net. If it still fails, the USERMAT sets **`keycut = 1`** and ANSYS retries with a smaller step.
-- "Radial" means the stress is pulled straight back towards the centre, keeping its direction.
+- "Radial" means only the shape-changing (deviatoric) part of the stress is scaled down, keeping its direction; the pressure (hydrostatic) part is unchanged.
 
 ### Q6. What do the saved state variables and "flags" mean?
 
@@ -80,8 +80,8 @@ ANSYS checks that all forces balance; then moves to the next step
 - SVAR1 = plastic strain; SVAR2 = current yield stress; SVAR3 = **flag**; SVAR4 = number of iterations.
 - **Flag values** (they add up):
   - **1** = plastic strain beyond 0.0999, the end of our data (the stress is then held constant);
-  - **2** = an input (temperature, rate, density, G) outside the data range;
-  - **4** = temperature between 200 and 300 °C (no data there).
+  - **2** = temperature below 30 °C or above 300 °C, or rate, density or G outside the data range;
+  - **4** = temperature between 200 and 300 °C (no data there). So 250 °C alone gives flag **4**, not 2 or 6.
 - We **flag rather than block** extrapolation, so anyone reading the results can see where the model is guessing.
 
 ### Q7. How do you know the USERMAT works correctly?
@@ -102,7 +102,7 @@ ANSYS checks that all forces balance; then moves to the next step
 
 - Porosity enters through two inputs of the USERMAT:
   1. **density** (porosity φ = 1 − ρ/2700): this slightly changes the **yield and flow stress**;
-  2. **shear modulus G**: this changes the **stiffness**. In one study we tied G to porosity: G = 25300 × (1 − φ).
+  2. **shear modulus G**: this changes the **stiffness**, and, as a model input, also the flow stress. In one study we tied G to porosity: G = 25300 × (1 − φ).
 - **Not included:** the actual pores (their size, shape and position), the stress concentrations around them, pores growing or joining, and variation of porosity from place to place.
 - **The only real "defect" we modelled** is the crack in the critical-flaw-length study.
 - **How it could be improved:** put measured porosity (from CT scans) element by element; model real pores in a small sample (an RVE) and learn from it; or use a porous-metal model such as **Gurson**.
@@ -123,7 +123,7 @@ ANSYS checks that all forces balance; then moves to the next step
 - In a real part, more holes means **less stiffness**. The data did not give that link, so we had to assume one (decision D5).
 - The data's three G values are exactly 25300 × (1 − φ) at their three porosities. That is why we chose this rule.
 - It is the **upper limit** of stiffness (the "Voigt" rule): no real pore shape is stiffer. Real pores reduce G **faster**.
-- So our porosity effect (−3.38 %) is the **smallest** it could reasonably be: a **lower estimate**.
+- So our porosity effect (−3.38 %) is probably on the **small side**: a **lower estimate**. (Strictly, a stiffness bound is not a proven bound on the peak force, so say "lower estimate", not "minimum".)
 
 ### Q11. What did porosity do to the bracket?
 
@@ -144,7 +144,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 2. **Stiffness:** once G also falls with porosity, the effect is 20 times bigger (−3.38 %), and even that is a lower estimate.
 3. **No real pores:** our material model has no holes, so no stress concentration (a round pore roughly doubles the local stress) and no growth of pores.
 4. **What the literature measures:** pores mostly reduce **ductility** (how far it stretches before breaking) and **fatigue life** (repeated loading). We calculated a **peak force under one steady pull**, which is the least sensitive quantity.
-5. **Fracture:** no toughness-against-porosity data exist, so porosity entered our crack check only through stiffness.
+5. **Fracture:** no published toughness-against-porosity relation was found, so porosity entered our crack check only through the stiffness and the collapse load.
 
 ---
 
@@ -170,7 +170,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 | Later forces | up to −19.2 % | < 1 % |
 | Largest plastic strain | 0.12 → 0.32 | ×1.51 |
 
-**Why:** in a **softening** material, once one small zone starts to yield it gets weaker, so all the further stretching goes into that zone (**localisation**). The zone is about **one element wide**, so a finer mesh gives a thinner, weaker zone and a lower force. A **hardening** material spreads the stretching out instead, so it barely notices the mesh.
+**Why:** in a **softening** material, once one small zone starts to yield it gets weaker, so all the further stretching goes into that zone (**localisation**). With nothing in the model to set its width, the zone tends to be about **one element wide**, so a finer mesh gives a thinner, weaker zone and a lower force. A **hardening** material spreads the stretching out instead, so it barely notices the mesh.
 
 **Meaning:** forces **after yielding**, including the peak, are **not a reliable strength**. They depend on the mesh.
 
@@ -180,7 +180,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 - **Porosity:** the porosity runs were done on the 5 mm mesh only.
   - The stiffness drop (−7.85 %) is reliable, because stiffness does not depend on the mesh.
-  - The peak and after-peak changes (−3.38 %, −5.12 %) are comparisons on the same mesh, so some mesh error cancels. But the finer mesh yields earlier, so these numbers could change. **Not tested**; it is a limitation.
+  - The peak and after-peak changes (−3.38 %, −5.12 %) are comparisons on the same mesh, so some mesh error cancels. But the finer mesh peaks earlier (at 0.845 mm instead of 1.150 mm), so these numbers could change. **Not tested**; it is a limitation.
 - **Strain rate:** in the bracket runs the rate is a **fixed number** (10⁻⁴ s⁻¹), not something ANSYS calculates. So the mesh cannot change it in our runs. (A truly rate-dependent model would partly *reduce* the mesh problem.)
 - **Mesh type:** a different mesh of the same size (Workbench's own, 6,696 elements) gave the same stiffness and a peak 2.3 % higher. So the mesh **type** also matters after yield.
 
@@ -200,23 +200,23 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 **In short:** it gives the yield stress as **three simple factors multiplied together**: one for strain, one for strain rate, and one for temperature.
 
-**σ = (A + B·εⁿ) × (1 + C·ln ε̇*) × (1 − T*ᵐ)**
+**σ = (A + B·εⁿ) × (1 + C·ln ε̇\*) × (1 − T\*ᵐ)**
 
 - **A + B·εⁿ:** strain hardening. A is the yield stress; B and n say how fast it hardens.
-- **1 + C·ln ε̇*:** faster loading makes the metal stronger. ε̇* = rate ÷ reference rate.
-- **1 − T*ᵐ:** heat makes it weaker. T* = (T − room T) ÷ (melting T − room T), which is 0 at room temperature and 1 at melting.
+- **1 + C·ln ε̇\*:** faster loading makes the metal stronger. ε̇\* = rate ÷ reference rate.
+- **1 − T\*ᵐ:** heat makes it weaker. T\* = (T − room T) ÷ (melting T − room T), which is 0 at room temperature and 1 at melting.
 - It is popular because it is simple, has few constants, and is built into FE programs.
 
 ### Q18. How is your Equation 1 different?
 
 **In short:** we changed one sign and added two factors.
 
-**σ_JC = [A − B·εⁿ] × [1 + C·ln ε̇*] × [1 − T*ᵐ] × [G/G₀]^q × [1 − φ]^r**
+**σ_JC = [A − B·εⁿ] × [1 + C·ln ε̇\*] × [1 − T\*ᵐ] × [G/G₀]^q × [1 − φ]^r**
 
 1. **Minus instead of plus:** all 73 of our curves **soften** (stress falls as strain grows).
 2. **[G/G₀]^q:** the shear modulus effect.
 3. **[1 − φ]^r:** the porosity effect.
-- Fixed values: reference rate 10⁻⁵ s⁻¹, T from 30 °C to melting 600 °C, G₀ = 25300 MPa, φ = 1 − ρ/2700.
+- Fixed values: reference rate 10⁻⁵ s⁻¹; T\* = (T − 30)/(600 − 30), using 30 °C as the reference and 600 °C as the melting temperature; G₀ = 25300 MPa; φ = 1 − ρ/2700.
 - Fitted values: A 148.77, B 526.23, n 0.828, C 0.0292, m 1.113, q 0.717, **r = 0**.
 - **Safety limits:** B is written so that A − B·εⁿ can never go negative; C, q and r cannot be negative (otherwise the fit said porosity *raises* stress, r = −0.027).
 
@@ -275,8 +275,8 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 | Input | How much it changes the stress | Rank |
 |---|---|---|
 | **Strain** | Stress falls about **50 %** from 0 to 10 % strain (study point: 136 → 75 MPa) | 1 |
-| **Temperature** | 30 → 200 °C: −14 % at the start of the curve but **−73 %** at 10 % strain | 1–2 |
-| **Strain rate** | 100× faster: **+25 %** at the start but **−16 %** at the end (the curves cross) | 3 |
+| **Temperature** | 30 → 200 °C (at 10⁻⁴ s⁻¹): −14 % at the start of the curve but **−73 %** at 10 % strain | 1–2 |
+| **Strain rate** | 100× faster (at 100 °C): **+25 %** at the start but **−16 %** at the end (the curves cross) | 3 |
 | **Shear modulus G** | its full range: **−5.45 %** | 4 |
 | **Porosity (density)** | 0 → 7.85 %: **−0.34 %** | 5 |
 
@@ -351,7 +351,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 - Our model at the study point (100 °C, 10⁻⁴ s⁻¹, φ = 4 %): 136.06 MPa, falling to 75.41 MPa.
 - The EP card: 251 MPa, rising to 524 MPa, with no recorded source. Its stiffness (E = 76,600 MPa) is also higher than ours (65,279 MPa).
-- **Effect on the bracket:** the EP run is stiffer (140.8 against 120.0 kN/mm), stronger (220.5 kN at 2 mm against a 100.5 kN peak), and yields at a different place (the fillet, not the bore).
+- **Effect on the bracket:** the EP run is stiffer (140.8 against 120.0 kN/mm), stronger (220.5 kN at 2 mm against a 100.5 kN peak), and its largest plastic strain ends up somewhere else: at the fillet for EP, at the loaded bore for ours. (Both first yield at the fillet.)
 - So the EP run is only a **reference**. It does not validate our model.
 
 ### Q32. The elastic run shows 690 MPa. Is that reasonable?
@@ -367,7 +367,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 - Temperature is a fixed input of the USERMAT. There is no heat analysis and no thermal expansion.
 - The strain rate is also fixed (10⁻⁴ s⁻¹).
-- Temperature effects were studied in the **material model** (30–200 °C). A hot bracket would be much weaker (about −73 % stress at large strain at 200 °C against 30 °C).
+- Temperature effects were studied in the **material model** (30–200 °C). A hot bracket would be much weaker (at 10⁻⁴ s⁻¹, about −73 % stress at large strain at 200 °C against 30 °C).
 
 ### Q34. Was symmetry used to reduce the model?
 
@@ -407,12 +407,12 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 - If the crack's K_I reaches K_mat, the crack runs and the part breaks.
 - It is normally measured on a cracked test block (standard ASTM E399).
 - Published values for printed AlSi10Mg: 40–60 (Hitzler), 35.9/40.5/49.8 (AlRedha), about 20–30 (Paul).
-- We used **36, 40 and 50 MPa√m**, the same at every porosity, because no toughness-against-porosity data exist.
-- If toughness were as low as 20, CL would drop to about **23.5 mm**.
+- We used **36, 40 and 50 MPa√m**, the same at every porosity, because no published toughness-against-porosity relation was found.
+- If toughness were as low as 20, CL would drop to about **23.4–23.5 mm**.
 
 ### Q38. Why 35.9 kN?
 
-**In short:** it is the load at which the bracket **first starts to yield** at its weakest spot, the fillet. No real service load was known.
+**In short:** it is the load at which the bracket **first starts to yield** at its most highly stressed spot, the R10 fillet. No real service load was known.
 
 - **35.9 kN = 136.06 MPa ÷ 3.788 MPa per kN.** (The other possible limit, 100.5 ÷ (1.5 × 1.15) = 58.3 kN, is higher, so 35.9 kN controls.)
 - Aircraft rules (damage tolerance) say a **cracked** part must still carry the **limit load**, with no extra ×1.5 safety factor. So we checked CL at 35.9 kN.
@@ -471,7 +471,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 **In short:** **36 simulations for training, 37 for testing**, chosen at random (seed 42). Each whole curve stays on one side.
 
-- Points on the same curve are nearly identical, so splitting **points** would put near-copies in both training and test. The test would look falsely easy.
+- Neighbouring points on the same curve are very similar, so splitting **points** would put near-copies in both training and test. The test would look falsely easy.
 - Splitting by **whole simulations** keeps the test honest.
 
 ### Q45. Why resample every curve to 120 points?
@@ -536,7 +536,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 - Nothing is validated above 200 °C.
 - Porosity's stiffness effect is **assumed** (G = 25300(1 − φ)).
 - Results **after yielding depend on the mesh**.
-- CL is a **bound** (> 30 mm), from a 2D model, at an assumed load, with literature toughness.
+- CL is a **bound** (> 30 mm), from a 2D model, at a capability-based load (not a service load), with literature toughness.
 
 ### Q52. What would you do next?
 
