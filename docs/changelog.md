@@ -8,6 +8,7 @@
   - **A template** for an unseen case study and an exam-day checklist.
 - **Mesh facts checked for the answers:** the 5 mm bracket mesh is 7,240 hexahedra and 64 wedges, swept in 8 layers through the 40 mm thickness, with no symmetry plane applied.
 - `scripts/build_study_guide.cjs` now takes an optional source, output, title and footer, so it builds both documents; the default build is unchanged.
+- **Simple Q&A:** `docs/exam-preparation/simple-exam-qa.md` and its PDF (11 pages). It has 52 likely questions about our project in plain words, ordered by the trend: user material, porosity in FEM, mesh, the equation, ranking, results, input checks, critical flaw length, ML method, limits.
 - **Terminology:** the sample paper says "UMAT" (Abaqus); our user material is an ANSYS **USERMAT**. The exam pack now uses USERMAT for our answers and adds a comparison box mapping the two interfaces (Abaqus `DDSDDE` / `STATEV` / `PROPS` / `PNEWDT` to ANSYS `dsdePl` / `ustatev` / `prop` / `keycut`; the order of the shear components differs). The PDF is now 24 pages.
 
 ## 25 November 2026: project flowcharts show the critical flaw length as done
