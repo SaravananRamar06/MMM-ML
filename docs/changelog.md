@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2 December 2026: exam pattern and predicted questions
+- **Topics and weightage:** `docs/exam-preparation/pyq-topics-and-weightage.md` lists every question in the sample paper (Part A: five LOCA questions of 5 points; Part B: 10 teams × 5 questions). Each Part B question is counted under one of 10 topics (250 marks in all), with the teams asked, the marks, the expected marks per team and the share of Part B and of the whole paper. Highest weight: interpreting your own results (5.4 of 25), mesh (4.4), UMAT numerics (4.0, asked of all 10 teams). The counts were recomputed from the table.
 - **New:** `docs/exam-preparation/exam-pattern-and-predicted-questions.md` and its PDF (23 pages). Built from the ME5127 sample paper (3 December 2024, all 24 pages read).
   - **Part B trend:** every team got a UMAT-numerics question (Et, the material Jacobian, or the ML-law flowchart); 7 of 10 got "heterogeneous microstructure in FEM"; 6 got mesh questions; the 9-point question targets the team's own weakest or most surprising result.
   - **Our predicted questions,** with model answers.

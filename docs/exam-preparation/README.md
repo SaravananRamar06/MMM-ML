@@ -10,6 +10,8 @@ Prepared 17 November 2026 for the entire JC-PINN / ANSYS bracket project. This i
 
 **Quick revision in plain words:** [`simple-exam-qa.md`](simple-exam-qa.md) ([printable PDF](../../output/pdf/simple-exam-qa.pdf), 12 pages). It has 52 likely questions about our project, ordered by the sample paper's trend, each with a short, simple answer and the key numbers.
 
+**Topics and weightage of the sample paper:** [`pyq-topics-and-weightage.md`](pyq-topics-and-weightage.md). It lists every question of the 3 December 2024 paper by team, groups the 50 Part B questions into 10 topics with their marks and share of the paper, and maps each topic to our revision material.
+
 The guides below, from 17–18 November, remain useful for wider background theory and viva practice.
 
 ## Read in this order
