@@ -125,8 +125,9 @@ APDL / Workbench snippet:
 ANSYS: every substep -> every Newton iteration -> every integration point
        calls usermat3d(sigma_n, d_eps, state):
   1. elastic trial    s_tr = s_n + Ce:d_eps ,  q_tr = sqrt(3/2 s:s)
-  2. JCPFLW  range flags (1: ep>0.0999, 2: input outside data,
-             4: 200<T<=300 C); hold ep in [0.0002, 0.0999]
+  2. JCPFLW  range flags (1: ep>0.0999, 2: T<30 or >300 C, or
+             rate/rho/G outside data, 4: 200<T<=300 C);
+             hold ep in [0.0002, 0.0999]
   3. JCPSIG  for k = 1..5:  sJC_k = Eq.1(theta_k),  d_k = 5-16-16-1 net
              sy = exp(mean_k[ln sJC_k + d_k]);  H = d sy/d ep (analytic)
   4. q_tr <= sy ?  yes -> elastic: return s_tr and Ce
@@ -223,7 +224,7 @@ with ε̇₀ = 10⁻⁵ s⁻¹, T_r = 30 °C, T_M = 600 °C, G₀ = 25300 MPa an
 
 | Input | Evidence (simulated data, φ = 4 % study table and the pair analysis) | Rank |
 |---|---|---|
-| **Strain** | Stress falls by about 50 % over 0.0002 → 0.0999 (average 138 → 68 MPa; study point 136.06 → 75.41) | 1 (along with T) |
+| **Strain** | Stress falls by about 50 % over 0.0002 → 0.0999 (average 138 → 68 MPa; study point 136.06 → 75.41, −45 %) | 1 (along with T) |
 | **Temperature** | One step ≈ 22 MPa; 30 → 100 °C: −10.0 %; 30 → 200 °C at 10⁻⁴: −14 % at the start but **−73 %** at 10 % strain (83.87 → 22.84 MPa) | 1–2 (dominant at large strain) |
 | **Strain rate** | One decade ≈ 17 MPa; at 100 °C, 10⁻⁵ → 10⁻³: **+25 %** at the start, but **−16 %** at the end (curves cross) | 3 |
 | **Shear modulus G** | Full range (−7.85 % in G): −5.45 % in stress; ≈ 3 MPa per step | 4 |
@@ -374,7 +375,7 @@ Mesh type: mesh C against mesh A gives the same stiffness (120.0 kN/mm), a peak 
 - Rate sensitivity exists only at the material level: one decade is about 17 MPa, +25 % at the start of the curve and −16 % at the end.
 - A genuinely rate-dependent (viscoplastic) formulation would add a time scale and **partly regularise** the softening, reducing the mesh sensitivity.
 
-**6. The crack model.** PLANE183 with quarter-point tip elements, 2 mm elsewhere. The interaction-integral contours agree within 0.3 %, so K_I is converged. First yield at the fillet is **not** converged: 3.788 → 4.775 MPa/kN (+26 %), so the limit load falls from 35.9 to 28.5 kN, which only lengthens CL (conservative).
+**6. The crack model.** PLANE183 with quarter-point tip elements, 2 mm elsewhere. The interaction-integral contours agree within 0.3 %, so K_I is converged. The first-yield estimate is **not** converged: the highest elastic stress per kN rises 3.788 → 4.775 MPa/kN (+26 %) on the 2.5 mm mesh (where that peak sits was not recorded), so the limit load falls from 35.9 to 28.5 kN, which only lengthens CL (conservative).
 
 **7. Conclusion and remedy.** Stiffness and elastic stress ratios are reliable. The peak force, post-peak forces, local strains and post-yield porosity effects are **mesh-specific**: they are not a converged strength. Remedies:
 
@@ -510,13 +511,13 @@ Five of ten teams got a quoted sentence. These are the sentences from our report
 | # | Statement from our report | What to say |
 |---|---|---|
 | 1 | "The model multiplies Equation 1 by exp(δ), where δ is a small neural correction (5–16–16–1, 385 weights) whose output starts at zero, so the untrained model *is* Equation 1." | The output layer (w₃, b₃) is initialised to 0, so δ = 0 and exp(δ) = 1, giving σ̂ = σ_JC. Training adds only what Equation 1 cannot explain, mainly the condition-dependent curve shape. Mean \|δ\| on test is 0.47, so the correction does real work. |
-| 2 | "Equation 1's separable form therefore buys interpretability and a physical backbone, not accuracy." | Control without Equation 1: test 0.338 against 0.439, groups 5.63 against 6.24. A separable law gives one curve shape (ratio 0.476) for every condition; the network must undo it. The gain is 7 named constants, correct signs, positivity and a physical start. |
+| 2 | "Equation 1's separable form therefore buys interpretability and a physical backbone, not accuracy." | Control without Equation 1: test 0.338 against 0.439, groups 5.63 against 6.23. A separable law gives one curve shape (ratio 0.476) for every condition; the network must undo it. The gain is 7 named constants, correct signs, positivity and a physical start. |
 | 3 | "The physics residual therefore did not help on this data." | 14 settings (none / level λ 10⁻³–10⁻¹ / trend λ 10⁻⁴–10⁻²) × frozen/joint, selected on training data only. λ = 0 won (score 4.166); every penalty was worse. Equation 1 is about 10 % off where data are missing, so pulling towards it adds error. |
 | 4 | "The porosity exponent stays at its lower bound in both fits, although the data do contain a small, consistent porosity effect." | The data imply r ≈ 0.041 (0.34 % over 0–7.85 %, 72/72 pairs), but 0.3 MPa is lost under Equation 1's roughly 10 MPa misfit, so least squares puts r at 0. The network carries it through its density input (0.31 %, correlation 0.97). |
 | 5 | "Each history is interpolated onto a common grid of 120 strains … so that long, slow-rate runs do not dominate by row count." | Rows: 100,000 at 10⁻⁵, 10,000 at 10⁻⁴, 1,000 at 10⁻³ s⁻¹. Without resampling the slow cases would dominate the loss. 120 points per curve means equal weight per simulation; the split is by case, so there is no leakage. |
 | 6 | "The model was locked before the 37 test simulations were read, and then scored once." | The SHA-256 of `equation.json` was written to `selection_lock.json` first, and the verifier checks the order. The test is still not blind: earlier project stages explored these cases. |
 | 7 | "The data's total strain E11 is read as equivalent plastic strain … Elastic stiffness comes from G and an assumed Poisson's ratio of 0.33." | The data have no elastic segment, so E11 cannot be split (decision M4). The USERMAT adds elasticity E = 2G(1 + ν) = 65,279 MPa. Error of the mapping: the elastic strain at yield ≈ 136/65,279 ≈ 0.002, large against 0.0002 and small against 0.1. |
-| 8 | "Conditions outside the data are flagged in a state variable, not clamped." | SVAR3 flag bits: 1 = EQPS > 0.0999 (stress held flat); 2 = input outside the data; 4 = 200 < T ≤ 300 °C. Clamping would hide extrapolation; flagging makes it visible (102 flagged elements at 2 mm). |
+| 8 | "Conditions outside the data are flagged in a state variable, not clamped." | SVAR3 flag bits: 1 = EQPS > 0.0999 (stress held flat); 2 = T below 30 or above 300 °C, or rate, density or G outside the data; 4 = 200 < T ≤ 300 °C. Clamping would hide extrapolation; flagging makes it visible (102 flagged elements at 2 mm). |
 | 9 | "Two checks tie the bracket run to the material." | (i) Stiffness ratio 120.0/140.8 = 0.852 = 65,279/76,600, the E ratio; (ii) peak element stress 136.0 MPa = the flow-curve peak 136.06 MPa. |
 | 10 | "The response after yield is therefore mesh dependent, and the bracket forces are not a converged strength." | 5 → 2.5 mm: stiffness −0.11 % but peak −9.8 %, post-peak up to −19.2 %, EQPS 0.12 → 0.32; EP only ≤ 0.7 %. Softening localises; a length scale (regularisation) is needed. |
 | 11 | "[G = 25300(1 − φ)] is the upper bound … Effects computed with it are a lower estimate." | Voigt (uniform strain) bound: no pore shape gives a stiffer solid. Real or spherical pores lower G faster (slope −1.88), so the true porosity effect is larger than −3.38 %. Advantage: G stays inside the data, so there is no extrapolation. |
@@ -547,7 +548,7 @@ Five of ten teams got a quoted sentence. These are the sentences from our report
 - **Why split by case and not by row?** Rows of one curve are near-duplicates; a row split leaks them into the test set and flatters the score.
 - **Why also group holdouts?** A random case split tests interpolation. Hiding a whole temperature/rate group tests prediction at an unseen condition.
 - **What is RMSE, and how is it averaged?** RMSE per curve = √(mean of the squared point errors over 120 points); then the mean over curves, so each simulation counts equally (0.439). The pooled point RMSE is 0.504.
-- **Over-fitting?** No: training fit 0.356 against test 0.439 MPa, and the five copies agree to 0.104 MPa.
+- **Over-fitting?** No: training fit 0.356 against test 0.439 MPa, and the five copies' mean spread (standard deviation) is 0.104 MPa.
 - **Why an ensemble, and why a geometric mean?** It averages seed noise (better than 4 of 5 members), and the geometric mean matches the log-space model and keeps stress positive.
 - **Why weight decay α = 1?** α = 0.001 let exp(δ) blow up away from the data (fold error 25.3 MPa); α = 1 gave 2.4 MPa (a training-fold check).
 - **What are collocation points?** 4,096 Sobol points up to 300 °C where the physics residual is evaluated. There are no data there; with λ = 0 they impose nothing.

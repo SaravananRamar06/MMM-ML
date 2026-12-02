@@ -25,7 +25,7 @@ These are the questions most likely to come up about **our** project, in the ord
 
 - **What it is:** a 6×6 table of "change in stress ÷ change in strain". In ANSYS it is called **`dsdePl`** (in Abaqus, `DDSDDE`).
 - **How it is calculated:**
-  - If the material is still **elastic** (springy), it is just the elastic stiffness, from G and ν = 0.33 (so E = 65,279 MPa).
+  - If the material is still **elastic** (springy), it is just the elastic stiffness, from G and ν = 0.33 (ν is assumed; it is not in the data), so E = 65,279 MPa.
   - If the material is **yielding**, we use the **consistent tangent**: the exact slope of our own stress-update step. It includes the slope of our flow curve, H (Q3).
 - **Where it is used:** ANSYS solves the whole bracket with **Newton–Raphson** (guess, check the error, correct, repeat). The Jacobian is the "slope" in that method. A correct Jacobian means few iterations; a wrong one means slow or failed solving.
 - **Checked:** our Jacobian matches a numerical check to 1 part in 10¹⁰.
@@ -243,7 +243,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 **In short:** Johnson–Cook has **meaning**; a polynomial is just curve fitting.
 
 - **Johnson–Cook:** every constant means something (strength, rate effect, heat effect, porosity effect). The trends have the right direction, it needs only 7 constants, and it gives the network a sensible starting point.
-- **Polynomial:** the numbers mean nothing physically. Inputs of very different size (rate ≈ 0.00001, density ≈ 2700) give huge, unstable coefficients, and outside the data it can shoot off and even give negative stress.
+- **Polynomial:** the numbers mean nothing physically. Inputs of very different size (rate 0.00001–0.001, density ≈ 2700) give huge, unstable coefficients, and outside the data it can shoot off and even give negative stress.
 - **Honest note:** Equation 1 alone was too rigid, so we added the network. A network without Equation 1 (the "control", Q23) was slightly more accurate. So Johnson–Cook gave us **understanding**, not extra accuracy.
 
 ### Q22. Why a PINN-style model and not another ML model?
@@ -260,7 +260,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 **In short:** the same network **without Equation 1**. It was slightly better, which shows Equation 1 adds understanding, not accuracy.
 
 - It was built **exactly** like the JC-PINN, except Equation 1 was replaced by a constant.
-- **Test error:** control 0.338 against JC-PINN 0.439 MPa. **Unseen conditions:** 5.63 against 6.24.
+- **Test error:** control 0.338 against JC-PINN 0.439 MPa. **Unseen conditions:** 5.63 against 6.23.
 - **Why:** Equation 1 forces one curve shape, and the network wastes effort undoing it.
 - **Why we still kept the JC-PINN:** the project's question was whether Equation 1 can govern the model; the JC-PINN has named constants and correct trends; and swapping models after seeing test results would be cheating the test.
 
@@ -272,12 +272,14 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 **In short:** **strain ≈ temperature > strain rate > shear modulus > porosity.**
 
+Figures for temperature and rate are from our model at the study point (φ = 4 %, G = 24541 MPa); the data give the same picture.
+
 | Input | How much it changes the stress | Rank |
 |---|---|---|
-| **Strain** | Stress falls about **50 %** from 0 to 10 % strain (study point: 136 → 75 MPa) | 1 |
+| **Strain** | Stress falls about **50 %** from 0 to 10 % strain on average over the data (138 → 68 MPa); at the study point 136 → 75 MPa (−45 %) | 1 |
 | **Temperature** | 30 → 200 °C (at 10⁻⁴ s⁻¹): −14 % at the start of the curve but **−73 %** at 10 % strain | 1–2 |
-| **Strain rate** | 100× faster (at 100 °C): **+25 %** at the start but **−16 %** at the end (the curves cross) | 3 |
-| **Shear modulus G** | its full range: **−5.45 %** | 4 |
+| **Strain rate** | 100× faster (at 100 °C): **+25 %** at the start but **−16 %** at the end (the curves cross; the data show −18 to −21 % at the end) | 3 |
+| **Shear modulus G** | 25300 → 23314 MPa (its full range): **−5.45 %** | 4 |
 | **Porosity (density)** | 0 → 7.85 %: **−0.34 %** | 5 |
 
 **Why:** heat and strain drive the softening. Rate matters moderately at these slow rates. G sets the general stress level. Density alone barely matters *in these simulations*. In a **real** part, porosity also lowers G and creates cracks, so it matters more than rank 5 suggests.
@@ -351,7 +353,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 - Our model at the study point (100 °C, 10⁻⁴ s⁻¹, φ = 4 %): 136.06 MPa, falling to 75.41 MPa.
 - The EP card: 251 MPa, rising to 524 MPa, with no recorded source. Its stiffness (E = 76,600 MPa) is also higher than ours (65,279 MPa).
-- **Effect on the bracket:** the EP run is stiffer (140.8 against 120.0 kN/mm), stronger (220.5 kN at 2 mm against a 100.5 kN peak), and its largest plastic strain ends up somewhere else: at the fillet for EP, at the loaded bore for ours. (Both first yield at the fillet.)
+- **Effect on the bracket:** the EP run is stiffer (140.8 against 120.0 kN/mm), stronger (220.5 kN at 2 mm against a 100.5 kN peak), and its largest plastic strain ends up somewhere else: at the fillet for EP, at the loaded bore for ours. (Ours first yields at the fillet, at UY = 0.55 mm. The elastic stress is highest there, so the EP card should also yield there first, but that was not recorded separately.)
 - So the EP run is only a **reference**. It does not validate our model.
 
 ### Q32. The elastic run shows 690 MPa. Is that reasonable?
@@ -417,7 +419,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 - **35.9 kN = 136.06 MPa ÷ 3.788 MPa per kN.** (The other possible limit, 100.5 ÷ (1.5 × 1.15) = 58.3 kN, is higher, so 35.9 kN controls.)
 - Aircraft rules (damage tolerance) say a **cracked** part must still carry the **limit load**, with no extra ×1.5 safety factor. So we checked CL at 35.9 kN.
 - We also checked 41.3 kN (35.9 × 1.15 fitting factor): still safe.
-- On the finer mesh, first yield is at about 28.5 kN. A lower load only makes CL longer.
+- On the finer mesh the same estimate gives about 28.5 kN (where that highest stress sits was not recorded). A lower load only makes CL longer.
 
 ### Q39. What is crack driving force (K_I)? What is k(a)?
 
@@ -495,7 +497,7 @@ So **porosity acts on the bracket mainly through stiffness (G)**: per percent ch
 
 - The five copies were trained with different random starts and averaged (in log terms).
 - The average (0.439) was better than four of the five copies on their own.
-- The copies agree to about 0.1 MPa.
+- Their typical spread (standard deviation) is about 0.1 MPa.
 
 ### Q48. What does λ = 0 mean? What are collocation points?
 
